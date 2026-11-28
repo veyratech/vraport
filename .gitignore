@@ -1,0 +1,50 @@
+# Laravel Public Directory
+/public/homestead/.htaccess
+/public/index.php
+/public/.gitignore
+
+# Dependencies
+/vendor
+/vendor/bin
+/composer.lock
+/yarn.lock
+/p-lockfile
+
+# Environment
+/.env
+/.env.example
+/.env.production
+
+# Database
+/database/*.sql
+/database/*.db
+/database/migrations/*.php
+/database/seeds/*.php
+
+# Routes
+/routes.php
+
+# Homestead
+/homestead
+
+# PHPStorm
+.idea/
+*.phpunit.cache
+
+# OAuth2
+/oauth-private/
+
+# Backup
+/storage/app/backups/*.sql
+
+# Pagination
+/resources/js/pagination.js
+
+# Editor
+.vscode/
+*.swp
+*.swo
+*~
+
+# Image temp
+/storage/app/public/**/*

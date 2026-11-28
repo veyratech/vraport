@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/vraport/public/
+    RewriteRule ^(.*)$ /vraport/public/$1 [L,R=302]
+</IfModule>
+
+# --- Proteksi File Sensitif (selalu akses denied) ---
+<FilesMatch "^\.(env|env\.local|git)|^\..*env.*$|\.(sql|sql\.gz|zip|rar|tar)$|^(database_|vraport_|.*\.env\.production)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
