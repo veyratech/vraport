@@ -391,7 +391,7 @@ class SuperAdminAdvancedFeaturesTest extends TestCase
             'school_id' => $this->school->id,
             'name'      => 'Matematika Wajib',
             'code'      => 'MAT-10',
-            'category'  => 'umum',
+            'category'  => 'wajib',
         ]);
 
         $tsc = TeacherSubjectClass::create([

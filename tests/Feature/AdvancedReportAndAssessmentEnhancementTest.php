@@ -97,7 +97,7 @@ class AdvancedReportAndAssessmentEnhancementTest extends TestCase
             'school_id' => $this->school->id,
             'name'      => 'Administrasi Infrastruktur Jaringan',
             'code'      => 'AIJ',
-            'category'  => 'Kejuruan',
+            'category'  => 'wajib',
         ]);
 
         $this->tsc = TeacherSubjectClass::create([

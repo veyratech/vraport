@@ -27,7 +27,10 @@ class SubjectSeeder extends Seeder
 
         foreach ($subjects as $subject) {
             $subject['school_id'] = $schoolId;
-            Subject::create($subject);
+            Subject::firstOrCreate(
+                ['code' => $subject['code'], 'school_id' => $schoolId],
+                $subject
+            );
         }
     }
 }

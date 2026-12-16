@@ -11,8 +11,24 @@ class ClassSeeder extends Seeder
     public function run(): void
     {
         $academicYear = \App\Models\AcademicYear::where('is_active', true)->first();
+        $schoolId = \App\Models\School::first()?->id;
 
-        $teachers = User::where('role', 'teacher')->get();
+        // Get teachers for this school (User model doesn't use SchoolScope)
+        $teachers = User::where('role', 'teacher')
+            ->where('school_id', $schoolId)
+            ->get();
+
+        // Fallback: if no teachers, create a default one
+        if ($teachers->isEmpty()) {
+            $teacher = User::create([
+                'school_id' => $schoolId,
+                'name'      => 'Guru Default',
+                'email'     => 'guru@default.sekolah',
+                'password'  => bcrypt('guru123'),
+                'role'      => 'teacher',
+            ]);
+            $teachers = collect([$teacher]);
+        }
 
         $classes = [
             ['name' => 'X IPA-1', 'grade_level' => 10],
@@ -23,8 +39,6 @@ class ClassSeeder extends Seeder
             ['name' => 'XII IPA-1', 'grade_level' => 12],
             ['name' => 'XII IPS-1', 'grade_level' => 12],
         ];
-
-        $schoolId = \App\Models\School::first()?->id;
 
         foreach ($classes as $index => $classData) {
             $teacher = $teachers->random();

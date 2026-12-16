@@ -114,7 +114,7 @@ class AdvancedEnterpriseModulesTest extends TestCase
             'school_id' => $this->school->id,
             'name'      => 'Matematika Peminatan',
             'code'      => 'MTK-XII',
-            'category'  => 'Umum',
+            'category'  => 'pilihan',
         ]);
 
         TeacherSubjectClass::create([
