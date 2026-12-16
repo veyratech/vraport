@@ -1,7 +1,5 @@
 # Laravel Public Directory
-/public/homestead/.htaccess
-/public/index.php
-/public/.gitignore
+/public/storage
 
 # Dependencies
 /vendor
