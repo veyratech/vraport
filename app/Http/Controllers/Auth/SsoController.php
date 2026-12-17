@@ -45,6 +45,11 @@ class SsoController extends Controller
             // user's account (previously allowed escalation to super_admin).
             $user = User::where('email', $email)->first();
 
+            // Auto-provision admin sekolah dari SSO tepercaya (untuk onboarding banyak sekolah).
+            if (!$user) {
+                $user = $this->provisionSsoSchoolAdmin($userPayload, $email, $role, $schoolCode);
+            }
+
             if (!$user) {
                 return redirect()->route('login')->withErrors([
                     'email' => 'Akun dengan alamat email ini belum terdaftar di sistem E-Rapor. Silakan registrasi lebih dulu di sekolah.',
@@ -106,6 +111,10 @@ class SsoController extends Controller
         $user = User::where('email', $email)->first();
 
         if (!$user) {
+            $user = $this->provisionSsoSchoolAdmin($request->query(), $email, $role, (string) $request->query('school_code', $request->query('school_id', '')));
+        }
+
+        if (!$user) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Akun dengan alamat email ini belum terdaftar di sistem E-Rapor. Silakan registrasi lebih dulu di sekolah.',
             ]);
@@ -124,6 +133,60 @@ class SsoController extends Controller
         }
 
         return redirect()->route('dashboard')->with('status', 'Berhasil masuk melalui Single Sign-On Veyra Educate.');
+    }
+
+    /**
+     * Auto-provision school admin account from a trusted SSO payload.
+     * This enables multi-school onboarding without manual user creation.
+     */
+    private function provisionSsoSchoolAdmin(array $payload, string $email, string $role, string $schoolCode): ?User
+    {
+        $normalizedRole = strtolower(trim($role));
+        $adminRoles = ['admin', 'school_admin', 'operator', 'admin_sekolah'];
+
+        if (!in_array($normalizedRole, $adminRoles, true)) {
+            return null;
+        }
+
+        $schoolCode = trim($schoolCode);
+        $schoolName = trim((string) ($payload['school_name'] ?? $payload['school'] ?? ''));
+        $npsn = trim((string) ($payload['npsn'] ?? ''));
+
+        $school = null;
+        if ($schoolCode !== '') {
+            $school = School::where('code', $schoolCode)->first();
+            if (!$school && ctype_digit($schoolCode)) {
+                $school = School::find((int) $schoolCode);
+            }
+        }
+        if (!$school && $npsn !== '') {
+            $school = School::where('npsn', $npsn)->first();
+        }
+
+        if (!$school) {
+            if ($schoolCode === '' && $schoolName === '') {
+                return null;
+            }
+
+            $code = $schoolCode !== '' ? $schoolCode : ('SCH-' . strtoupper(\Illuminate\Support\Str::random(6)));
+            $school = School::create([
+                'name' => $schoolName !== '' ? $schoolName : ('Sekolah ' . $code),
+                'code' => $code,
+                'npsn' => $npsn !== '' ? $npsn : null,
+                'level' => (string) ($payload['school_level'] ?? 'SMK'),
+                'status' => 'active',
+            ]);
+        }
+
+        $name = trim((string) ($payload['name'] ?? $payload['full_name'] ?? 'Admin Sekolah'));
+
+        return User::create([
+            'school_id' => $school->id,
+            'name' => $name !== '' ? $name : 'Admin Sekolah',
+            'email' => $email,
+            'password' => \Illuminate\Support\Str::random(40),
+            'role' => 'school_admin',
+        ]);
     }
 
     /**
