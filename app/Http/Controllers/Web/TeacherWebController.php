@@ -319,14 +319,27 @@ class TeacherWebController extends Controller
                     continue;
                 }
 
-                // If user with this email already exists (including soft-deleted), skip to prevent collisions
-                if (User::withoutGlobalScopes()->withTrashed()->where('email', $email)->exists()) {
-                    $skipped++;
-                    continue;
-                }
-
                 if (!in_array($role, ['teacher', 'school_admin'], true)) {
                     $role = 'teacher';
+                }
+
+                // If an active user exists, skip. If only soft-deleted exists, restore and update.
+                $existing = User::withoutGlobalScopes()->withTrashed()->where('email', $email)->first();
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                        $existing->forceFill([
+                            'school_id' => $schoolId,
+                            'name'      => $nama,
+                            'email'     => $email,
+                            'password'  => Hash::make($pass),
+                            'role'      => $role,
+                        ])->save();
+                        $imported++;
+                    } else {
+                        $skipped++;
+                    }
+                    continue;
                 }
 
                 try {

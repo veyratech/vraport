@@ -504,17 +504,32 @@ class SubjectWebController extends Controller
                     }
                 }
 
-                $exists = Subject::withoutGlobalScopes()
+                $existing = Subject::withoutGlobalScopes()->withTrashed()
                     ->where(function ($q) use ($schoolId, $code, $name) {
                         $q->where('code', $code)
                           ->orWhere(function ($q2) use ($schoolId, $name) {
                               $q2->where('school_id', $schoolId)->where('name', $name);
                           });
                     })
-                    ->exists();
+                    ->first();
 
-                if ($exists) {
-                    $skipped++;
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                        $payload = [
+                            'school_id' => $schoolId,
+                            'code'      => $code,
+                            'name'      => $name,
+                            'category'  => $category,
+                        ];
+                        if ($kkmRaw !== '' && is_numeric($kkmRaw) && \Illuminate\Support\Facades\Schema::hasColumn('subjects', 'kkm')) {
+                            $payload['kkm'] = (int) $kkmRaw;
+                        }
+                        $existing->forceFill($payload)->save();
+                        $imported++;
+                    } else {
+                        $skipped++;
+                    }
                     continue;
                 }
 
