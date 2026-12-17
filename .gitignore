@@ -44,3 +44,6 @@
 
 # Image temp
 /storage/app/public/**/*
+# Node / Vite
+/node_modules
+/public/hot

@@ -8,36 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        emerald: {
-                            25: '#f6fcf9',
-                            950: '#062c22',
-                        },
-                        brand: {
-                            DEFAULT: '#1f9d6a',
-                            dark: '#157a52',
-                            soft: '#dff5ea',
-                            mint: '#9fe3c6',
-                            deep: '#0f3d33',
-                            navy: '#0b1f2a',
-                        }
-                    },
-                    boxShadow: {
-                        card: '0 20px 60px -20px rgba(15, 61, 51, 0.18)',
-                        cardDark: '0 20px 60px -20px rgba(0, 0, 0, 0.45)',
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         :root {
             --bg: #f7faf8;
