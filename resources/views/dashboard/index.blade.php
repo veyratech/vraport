@@ -362,7 +362,7 @@
                 </div>
                 <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">Buka menu <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
             </a>
-            <a href="{{ route('report-cards.index') }}" class="group rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <a href="{{ route('reports.index') }}" class="group rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div class="flex items-start justify-between gap-3">
                     <div><p class="text-sm font-semibold text-gray-800">Cetak / Rapor</p><p class="mt-1 text-xs text-gray-500">Pantau status rapor dan cetak dokumen.</p></div>
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 group-hover:bg-amber-500 group-hover:text-white transition"><i class="fa-solid fa-print"></i></div>
