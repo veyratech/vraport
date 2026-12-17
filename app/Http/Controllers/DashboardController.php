@@ -112,7 +112,7 @@ class DashboardController extends Controller
         $schoolId = $user->school_id;
 
         $students = Student::when($schoolId, fn($q) => $q->where('school_id', $schoolId))
-            ->with(['user', 'class', 'studentScores assessment'])
+            ->with(['user', 'class', 'studentScores.assessment'])
             ->get();
 
         // Dapatkan semua teacher_subject_class untuk kelas-kelas siswa
