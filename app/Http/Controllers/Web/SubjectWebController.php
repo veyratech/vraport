@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
 use App\Models\ClassModel;
+use App\Models\School;
 use App\Models\Subject;
 use App\Models\TeacherSubjectClass;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class SubjectWebController extends Controller
@@ -359,6 +362,144 @@ class SubjectWebController extends Controller
         return redirect()->route('subjects.index')->with(
             'success',
             "Sebanyak {$deletedCount} mata pelajaran terpilih berhasil dihapus."
+        );
+    }
+
+    public function downloadTemplate()
+    {
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="template_import_mapel.csv"',
+        ];
+
+        $callback = function () {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+
+            fputcsv($handle, ['kode', 'nama', 'kategori', 'kkm']);
+            fputcsv($handle, ['MTK', 'Matematika', 'wajib', '75']);
+            fputcsv($handle, ['BIN', 'Bahasa Indonesia', 'wajib', '75']);
+            fputcsv($handle, ['BJR', 'Bahasa Jawa', 'muatan_lokal', '70']);
+
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file'      => 'required|file|mimes:csv,txt|max:5120',
+            'school_id' => 'nullable|exists:schools,id',
+        ]);
+
+        $file = $request->file('file');
+        $content = file_get_contents($file->getRealPath());
+        $bom = pack('H*', 'EFBBBF');
+        $content = preg_replace("/^$bom/", '', $content);
+
+        $lines = preg_split('/\r\n|\r|\n/', trim($content));
+        if (empty($lines)) {
+            return redirect()->route('subjects.index')->with('error', 'File CSV kosong atau tidak valid.');
+        }
+
+        $firstLine = $lines[0];
+        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+
+        $header = str_getcsv(array_shift($lines), $delimiter);
+        $header = array_map(fn($h) => strtolower(trim($h)), $header);
+
+        $currentUser = Auth::user();
+        $schoolId = $currentUser->school_id;
+        if ($currentUser->role === 'super_admin') {
+            $schoolId = $request->input('school_id') ?? session('superadmin_active_school_id') ?? School::first()?->id;
+        }
+
+        $imported = 0;
+        $skipped = 0;
+
+        DB::beginTransaction();
+        try {
+            foreach ($lines as $line) {
+                if (empty(trim($line))) {
+                    continue;
+                }
+
+                $row = str_getcsv($line, $delimiter);
+                if (count($row) < 2) {
+                    continue;
+                }
+
+                $data = [];
+                foreach ($header as $index => $colName) {
+                    $data[$colName] = isset($row[$index]) ? trim($row[$index]) : '';
+                }
+
+                $code = trim((string) ($data['kode'] ?? $data['code'] ?? ''));
+                $name = trim((string) ($data['nama'] ?? $data['name'] ?? ''));
+                $category = strtolower(trim((string) ($data['kategori'] ?? $data['category'] ?? 'wajib')));
+                $kkmRaw = trim((string) ($data['kkm'] ?? ''));
+
+                $categoryMap = [
+                    'wajib' => 'wajib',
+                    'pilihan' => 'pilihan',
+                    'muatan_lokal' => 'muatan_lokal',
+                    'muatan lokal' => 'muatan_lokal',
+                    'mulok' => 'muatan_lokal',
+                ];
+                $category = $categoryMap[$category] ?? 'wajib';
+
+                if ($name === '') {
+                    $skipped++;
+                    continue;
+                }
+
+                if ($code === '') {
+                    $code = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 10));
+                    if ($code === '') {
+                        $code = 'MAPEL' . random_int(100, 999);
+                    }
+                }
+
+                $exists = Subject::withoutGlobalScopes()
+                    ->where('school_id', $schoolId)
+                    ->where(function ($q) use ($code, $name) {
+                        $q->where('code', $code)->orWhere('name', $name);
+                    })
+                    ->exists();
+
+                if ($exists) {
+                    $skipped++;
+                    continue;
+                }
+
+                $payload = [
+                    'school_id' => $schoolId,
+                    'code'      => $code,
+                    'name'      => $name,
+                    'category'  => $category,
+                ];
+
+                // Simpan KKM jika kolom tersedia di tabel.
+                if ($kkmRaw !== '' && is_numeric($kkmRaw) && \Illuminate\Support\Facades\Schema::hasColumn('subjects', 'kkm')) {
+                    $payload['kkm'] = (int) $kkmRaw;
+                }
+
+                Subject::create($payload);
+                $imported++;
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error($e);
+            return redirect()->route('subjects.index')->with('error', 'Gagal mengimpor data mapel. Periksa format file CSV lalu coba lagi.');
+        }
+
+        return redirect()->route('subjects.index')->with(
+            'success',
+            "Import mapel selesai. Berhasil menambahkan {$imported} mapel. ({$skipped} baris dilewati karena duplikat/data tidak lengkap)."
         );
     }
 }

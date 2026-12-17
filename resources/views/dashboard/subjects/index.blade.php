@@ -132,6 +132,16 @@
                         <span>Hapus Semua</span>
                     </button>
                     @endif
+                    <a href="{{ route('subjects.template') }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition" title="Unduh template CSV import mapel">
+                        <i class="fa-solid fa-download text-[11px]"></i>
+                        <span>Template</span>
+                    </a>
+                    <button type="button" onclick="openImportSubjectModal()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition">
+                        <i class="fa-solid fa-file-import text-[11px]"></i>
+                        <span>Import CSV</span>
+                    </button>
                     <button type="button" onclick="openCreateModal()"
                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-xs transition">
                         <i class="fa-solid fa-plus text-[11px]"></i>
@@ -433,6 +443,66 @@
 
 </div>
 
+{{-- MODAL IMPORT MAPEL --}}
+<div id="importSubjectModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div>
+                <h3 class="font-bold text-gray-800 text-base">Import Mata Pelajaran (CSV)</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Tambah banyak mapel sekaligus dari file CSV</p>
+            </div>
+            <button onclick="closeImportSubjectModal()" class="text-gray-400 hover:text-gray-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-5 space-y-4">
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+                <p class="text-xs font-semibold text-blue-800 mb-1">Langkah 1: Unduh Template</p>
+                <p class="text-[11px] text-blue-600 mb-3">Gunakan template agar format kolom sesuai.</p>
+                <a href="{{ route('subjects.template') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-100/70 hover:bg-blue-200/70 px-3 py-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Unduh Template Mapel (.csv)</span>
+                </a>
+            </div>
+
+            <form method="POST" action="{{ route('subjects.import') }}" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+                @if(auth()->user()->role === 'super_admin')
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Sekolah Target *</label>
+                    <select name="school_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary outline-none">
+                        <option value="">-- Pilih Sekolah --</option>
+                        @foreach($schools ?? [] as $sch)
+                            <option value="{{ $sch->id }}" {{ (session('superadmin_active_school_id') == $sch->id || request('school_id') == $sch->id) ? 'selected' : '' }}>
+                                {{ $sch->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                @endif
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Langkah 2: Unggah File CSV</label>
+                    <input type="file" name="file" accept=".csv,.txt" required
+                        class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-gray-200 rounded-lg">
+                    <p class="text-[10px] text-gray-400 mt-1.5">Format: .csv. Kolom: kode, nama, kategori, kkm.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+                    <button type="button" onclick="closeImportSubjectModal()" class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-sm hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2 bg-primary hover:bg-blue-800 text-white rounded-lg text-sm font-semibold transition">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>Mulai Import Mapel</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 {{-- MODAL TAMBAH MAPEL --}}
 <div id="createModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
@@ -696,6 +766,18 @@
 
     function closeAssignModal() {
         const modal = document.getElementById('assignModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function openImportSubjectModal() {
+        const modal = document.getElementById('importSubjectModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeImportSubjectModal() {
+        const modal = document.getElementById('importSubjectModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }

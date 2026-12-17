@@ -118,6 +118,8 @@ Route::middleware(['auth', 'role:super_admin,school_admin,teacher'])->prefix('da
     // Mata Pelajaran & Plotting Guru Mengajar
     Route::prefix('subjects')->name('subjects.')->middleware(['role:super_admin,school_admin'])->group(function () {
         Route::get('/', [SubjectWebController::class, 'index'])->name('index');
+        Route::get('/template', [SubjectWebController::class, 'downloadTemplate'])->name('template');
+        Route::post('/import', [SubjectWebController::class, 'import'])->name('import');
         Route::post('/', [SubjectWebController::class, 'store'])->name('store');
         Route::post('/assign', [SubjectWebController::class, 'assignTeacher'])->name('assign');
         Route::delete('/assignments/{id}', [SubjectWebController::class, 'unassignTeacher'])->name('unassign');
