@@ -367,48 +367,86 @@ class SubjectWebController extends Controller
 
     public function downloadTemplate()
     {
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="template_import_mapel.csv"',
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Template Mapel');
+
+        $headers = ['kode', 'nama', 'kategori', 'kkm'];
+        $rows = [
+            ['MTK', 'Matematika', 'wajib', '75'],
+            ['BIN', 'Bahasa Indonesia', 'wajib', '75'],
+            ['BJR', 'Bahasa Jawa', 'muatan_lokal', '70'],
         ];
 
-        $callback = function () {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+        $col = 'A';
+        foreach ($headers as $h) {
+            $sheet->setCellValue($col . '1', $h);
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+            $col++;
+        }
+        $sheet->getStyle('A1:D1')->getFont()->setBold(true);
 
-            fputcsv($handle, ['kode', 'nama', 'kategori', 'kkm']);
-            fputcsv($handle, ['MTK', 'Matematika', 'wajib', '75']);
-            fputcsv($handle, ['BIN', 'Bahasa Indonesia', 'wajib', '75']);
-            fputcsv($handle, ['BJR', 'Bahasa Jawa', 'muatan_lokal', '70']);
+        $rowNum = 2;
+        foreach ($rows as $row) {
+            $col = 'A';
+            foreach ($row as $value) {
+                $sheet->setCellValue($col . $rowNum, $value);
+                $col++;
+            }
+            $rowNum++;
+        }
 
-            fclose($handle);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        $filename = 'template_import_mapel.xlsx';
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     public function import(Request $request)
     {
         $request->validate([
-            'file'      => 'required|file|mimes:csv,txt|max:5120',
+            'file'      => 'required|file|mimes:csv,txt,xlsx,xls|max:5120',
             'school_id' => 'nullable|exists:schools,id',
         ]);
 
         $file = $request->file('file');
-        $content = file_get_contents($file->getRealPath());
-        $bom = pack('H*', 'EFBBBF');
-        $content = preg_replace("/^$bom/", '', $content);
+        $extension = strtolower((string) $file->getClientOriginalExtension());
 
-        $lines = preg_split('/\r\n|\r|\n/', trim($content));
-        if (empty($lines)) {
-            return redirect()->route('subjects.index')->with('error', 'File CSV kosong atau tidak valid.');
+        $header = [];
+        $rows = [];
+
+        if (in_array($extension, ['xlsx', 'xls'], true)) {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
+            $sheet = $spreadsheet->getActiveSheet();
+            $allRows = $sheet->toArray(null, true, true, true);
+            if (empty($allRows)) {
+                return redirect()->route('subjects.index')->with('error', 'File Excel kosong atau tidak valid.');
+            }
+            $first = array_shift($allRows);
+            $header = array_map(fn($h) => strtolower(trim((string) $h)), array_values($first));
+            foreach ($allRows as $r) {
+                $rows[] = array_values($r);
+            }
+        } else {
+            $content = file_get_contents($file->getRealPath());
+            $bom = pack('H*', 'EFBBBF');
+            $content = preg_replace("/^$bom/", '', $content);
+            $lines = preg_split('/\r\n|\r|\n/', trim($content));
+            if (empty($lines)) {
+                return redirect()->route('subjects.index')->with('error', 'File CSV kosong atau tidak valid.');
+            }
+            $firstLine = $lines[0];
+            $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+            $header = str_getcsv(array_shift($lines), $delimiter);
+            $header = array_map(fn($h) => strtolower(trim((string) $h)), $header);
+            foreach ($lines as $line) {
+                if (trim($line) === '') continue;
+                $rows[] = str_getcsv($line, $delimiter);
+            }
         }
-
-        $firstLine = $lines[0];
-        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
-
-        $header = str_getcsv(array_shift($lines), $delimiter);
-        $header = array_map(fn($h) => strtolower(trim($h)), $header);
 
         $currentUser = Auth::user();
         $schoolId = $currentUser->school_id;
@@ -421,19 +459,24 @@ class SubjectWebController extends Controller
 
         DB::beginTransaction();
         try {
-            foreach ($lines as $line) {
-                if (empty(trim($line))) {
+            foreach ($rows as $row) {
+                if (!is_array($row)) {
                     continue;
                 }
 
-                $row = str_getcsv($line, $delimiter);
+                // Skip fully empty rows
+                $nonEmpty = array_filter($row, fn($v) => trim((string) $v) !== '');
+                if (empty($nonEmpty)) {
+                    continue;
+                }
+
                 if (count($row) < 2) {
                     continue;
                 }
 
                 $data = [];
                 foreach ($header as $index => $colName) {
-                    $data[$colName] = isset($row[$index]) ? trim($row[$index]) : '';
+                    $data[$colName] = isset($row[$index]) ? trim((string) $row[$index]) : '';
                 }
 
                 $code = trim((string) ($data['kode'] ?? $data['code'] ?? ''));

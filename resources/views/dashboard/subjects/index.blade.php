@@ -448,8 +448,8 @@
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
         <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <div>
-                <h3 class="font-bold text-gray-800 text-base">Import Mata Pelajaran (CSV)</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Tambah banyak mapel sekaligus dari file CSV</p>
+                <h3 class="font-bold text-gray-800 text-base">Import Mata Pelajaran (Excel/CSV)</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Tambah banyak mapel sekaligus dari file Excel atau CSV</p>
             </div>
             <button onclick="closeImportSubjectModal()" class="text-gray-400 hover:text-gray-600 text-lg">
                 <i class="fa-solid fa-xmark"></i>
@@ -462,7 +462,7 @@
                 <p class="text-[11px] text-blue-600 mb-3">Gunakan template agar format kolom sesuai.</p>
                 <a href="{{ route('subjects.template') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-100/70 hover:bg-blue-200/70 px-3 py-1.5 rounded-lg transition">
                     <i class="fa-solid fa-download"></i>
-                    <span>Unduh Template Mapel (.csv)</span>
+                    <span>Unduh Template Mapel (.xlsx)</span>
                 </a>
             </div>
 
@@ -483,10 +483,10 @@
                 @endif
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Langkah 2: Unggah File CSV</label>
-                    <input type="file" name="file" accept=".csv,.txt" required
+                    <label class="block text-xs font-semibold text-gray-700 mb-1.5">Langkah 2: Unggah File Excel/CSV</label>
+                    <input type="file" name="file" accept=".xlsx,.xls,.csv,.txt" required
                         class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-gray-200 rounded-lg">
-                    <p class="text-[10px] text-gray-400 mt-1.5">Format: .csv. Kolom: kode, nama, kategori, kkm.</p>
+                    <p class="text-[10px] text-gray-400 mt-1.5">Format: .xlsx / .csv. Kolom: kode, nama, kategori, kkm.</p>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">

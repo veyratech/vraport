@@ -53,7 +53,7 @@
                 @endif
                 <a href="{{ route('teachers.template') }}"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold shadow-xs transition"
-                    title="Unduh template CSV untuk import akun guru">
+                    title="Unduh template Excel untuk import akun guru">
                     <i class="fa-solid fa-download text-[11px]"></i>
                     <span>Template</span>
                 </a>
@@ -393,7 +393,7 @@
                         <i class="fa-solid fa-circle-info text-blue-500"></i> Panduan Format File:
                     </p>
                     <ul class="text-[11px] text-slate-600 space-y-1 list-disc list-inside">
-                        <li>Gunakan file format <b>.CSV</b> (kompatibel Excel koma/titik-koma).</li>
+                        <li>Gunakan file format <b>.XLSX</b> atau <b>.CSV</b>.</li>
                         <li>Header: <code>nama, email, role, password</code></li>
                         <li>Role: <code>teacher</code> (Guru) atau <code>school_admin</code> (Admin Sekolah).</li>
                         <li>Password dapat dikosongkan (default: <code>guru123</code>).</li>
@@ -404,7 +404,7 @@
             <div class="mt-3 pt-3 border-t border-slate-200">
                 <a href="{{ route('teachers.template') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-100/70 hover:bg-emerald-200/70 px-3 py-1.5 rounded-lg transition">
                     <i class="fa-solid fa-download"></i>
-                    <span>Unduh Contoh Template CSV (.csv)</span>
+                    <span>Unduh Contoh Template Excel (.xlsx)</span>
                 </a>
             </div>
         </div>
@@ -424,8 +424,8 @@
             @endif
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Pilih File CSV *</label>
-                <input type="file" name="file" accept=".csv,text/csv,text/plain" required
+                <label class="block text-xs font-medium text-gray-700 mb-1">Pilih File Excel/CSV *</label>
+                <input type="file" name="file" accept=".xlsx,.xls,.csv,.txt" required
                     class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-gray-300 rounded-lg p-2 bg-white cursor-pointer">
                 <span class="text-[10px] text-gray-400 mt-1 block">Maksimum ukuran file: 5 MB</span>
             </div>
