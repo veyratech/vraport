@@ -118,7 +118,7 @@ class DashboardController extends Controller
         // Dapatkan semua teacher_subject_class untuk kelas-kelas siswa
         $classIds = $students->pluck('class_id')->unique()->all();
         $allTSCs = \App\Models\TeacherSubjectClass::whereIn('class_id', $classIds)
-            ->when($schoolId, fn($q) => $q->where('school_id', $schoolId))
+            ->when($schoolId, fn($q) => $q->whereHas('class', fn($cq) => $cq->where('school_id', $schoolId)))
             ->get();
 
         // Bangun mapping: student_id -> [teacher_subject_class_id => [score, weight]]
