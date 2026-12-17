@@ -236,7 +236,7 @@
 
             {{-- Header --}}
             <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
-                <div class="flex items-center justify-between px-6 py-4">
+                <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
                     <div class="flex items-center gap-4">
                         <button id="sidebarToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Buka menu navigasi" class="md:hidden text-gray-600 hover:text-primary p-1.5 -ml-1.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                             <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
@@ -341,7 +341,7 @@
                 ];
             @endphp
             @if($globalAnnouncementActive && $announcementMessage)
-                <div class="mx-6 mt-4 p-4 rounded-xl border flex items-start justify-between shadow-sm {{ $annColors[$announcementType] ?? $annColors['info'] }}">
+                <div class="mx-4 sm:mx-6 mt-4 p-4 rounded-xl border flex items-start justify-between shadow-sm {{ $annColors[$announcementType] ?? $annColors['info'] }}">
                     <div class="flex items-start gap-3">
                         <i class="{{ $annIcons[$announcementType] ?? $annIcons['info'] }} text-lg mt-0.5"></i>
                         <div>
@@ -363,7 +363,7 @@
                     $activeContextSchool = \App\Models\School::find(session('superadmin_active_school_id'));
                 @endphp
                 @if($activeContextSchool)
-                    <div class="mx-6 mt-4 px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-800 shadow-sm">
+                    <div class="mx-4 sm:mx-6 mt-4 px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-800 shadow-sm">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-building-columns text-emerald-600"></i>
                             <span>Menampilkan data khusus lembaga: <strong>{{ $activeContextSchool->name }}</strong> (Kode: {{ $activeContextSchool->code }})</span>
@@ -380,7 +380,7 @@
             @endif
 
             {{-- Page Content --}}
-            <main id="main-content" class="flex-1 overflow-y-auto p-6">
+            <main id="main-content" class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
                 @php
                     $flashTypes = [
                         'success' => ['bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'fa-circle-check', 'text-emerald-500'],
