@@ -457,7 +457,6 @@ class SubjectWebController extends Controller
         $imported = 0;
         $skipped = 0;
 
-        DB::beginTransaction();
         try {
             foreach ($rows as $row) {
                 if (!is_array($row)) {
@@ -506,9 +505,11 @@ class SubjectWebController extends Controller
                 }
 
                 $exists = Subject::withoutGlobalScopes()
-                    ->where('school_id', $schoolId)
-                    ->where(function ($q) use ($code, $name) {
-                        $q->where('code', $code)->orWhere('name', $name);
+                    ->where(function ($q) use ($schoolId, $code, $name) {
+                        $q->where('code', $code)
+                          ->orWhere(function ($q2) use ($schoolId, $name) {
+                              $q2->where('school_id', $schoolId)->where('name', $name);
+                          });
                     })
                     ->exists();
 
@@ -529,15 +530,21 @@ class SubjectWebController extends Controller
                     $payload['kkm'] = (int) $kkmRaw;
                 }
 
-                Subject::create($payload);
-                $imported++;
+                try {
+                    Subject::create($payload);
+                    $imported++;
+                } catch (\Illuminate\Database\QueryException $e) {
+                    // Skip duplicates caused by DB unique constraints (e.g. global code unique).
+                    if ((string) $e->getCode() === '23000') {
+                        $skipped++;
+                        continue;
+                    }
+                    throw $e;
+                }
             }
-
-            DB::commit();
         } catch (\Throwable $e) {
-            DB::rollBack();
             Log::error($e);
-            return redirect()->route('subjects.index')->with('error', 'Gagal mengimpor data mapel. Periksa format file CSV lalu coba lagi.');
+            return redirect()->route('subjects.index')->with('error', 'Gagal mengimpor data mapel. Periksa format file lalu coba lagi. Detail: ' . $e->getMessage());
         }
 
         return redirect()->route('subjects.index')->with(
