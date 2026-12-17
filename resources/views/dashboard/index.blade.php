@@ -326,229 +326,196 @@
         {{-- ================= TEACHER VIEW ================= --}}
         @php
             $hour = now()->hour;
-            $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
-            $firstName = \Illuminate\Support\Str::of(auth()->user()->name)->before(' ')->toString();
+            $greeting = $hour < 11 ? 'Selamat Pagi' : ($hour < 15 ? 'Selamat Siang' : ($hour < 18 ? 'Selamat Sore' : 'Selamat Malam'));
+            $fullName = auth()->user()->name ?? 'Guru';
+            $subjectLabel = collect($teacherSubjectNames ?? [])->filter()->take(2)->implode(', ');
+            if ($subjectLabel === '') { $subjectLabel = 'Guru'; } else { $subjectLabel = 'Guru ' . $subjectLabel; }
+            $notifCount = collect($teacherActivities ?? [])->count();
+            $completeness = (int) ($stats['teacher_completeness'] ?? 0);
+            $statsCards = [
+                ['label' => 'Kelas Aktif', 'value' => number_format($stats['teacher_classes'] ?? 0), 'icon' => 'fa-chalkboard-user', 'tone' => 'emerald', 'sub' => 'Kelas yang Anda ampu'],
+                ['label' => 'Jumlah Siswa', 'value' => number_format($stats['teacher_students'] ?? 0), 'icon' => 'fa-user-graduate', 'tone' => 'teal', 'sub' => 'Siswa di kelas Anda'],
+                ['label' => 'Data Lengkap', 'value' => $completeness . '%', 'icon' => 'fa-circle-check', 'tone' => 'amber', 'sub' => 'Kelengkapan nilai'],
+                ['label' => 'Penilaian Bulan Ini', 'value' => number_format($stats['teacher_scores_this_month'] ?? 0), 'icon' => 'fa-pen-to-square', 'tone' => 'sky', 'sub' => 'Nilai diperbarui'],
+            ];
+            $toneMap = [
+                'emerald' => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-600', 'ring' => 'ring-emerald-100', 'bar' => 'from-emerald-500 to-teal-400'],
+                'teal' => ['bg' => 'bg-teal-50', 'text' => 'text-teal-600', 'ring' => 'ring-teal-100', 'bar' => 'from-teal-500 to-cyan-400'],
+                'amber' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-600', 'ring' => 'ring-amber-100', 'bar' => 'from-amber-400 to-orange-400'],
+                'sky' => ['bg' => 'bg-sky-50', 'text' => 'text-sky-600', 'ring' => 'ring-sky-100', 'bar' => 'from-sky-500 to-blue-400'],
+            ];
         @endphp
 
-        <div class="relative overflow-hidden rounded-3xl border border-emerald-200/60 bg-gradient-to-r from-[#0f5f4a] via-[#1a8a63] to-[#48b98f] p-5 sm:p-8 text-white shadow-lg">
-            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl"></div>
-            <div class="absolute -bottom-12 left-1/3 h-48 w-48 rounded-full bg-emerald-200/10 blur-2xl"></div>
-            <div class="relative flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                    <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-50 ring-1 ring-white/15">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-200"></span>Dashboard Guru
-                    </p>
-                    <h2 class="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight">{{ $greeting }}, {{ $firstName }} 👋</h2>
-                    <p class="mt-2 max-w-2xl text-[13px] sm:text-sm text-emerald-50/85 leading-relaxed">Kelola penilaian, pantau progres rapor, dan akses data kelas Anda di {{ auth()->user()->school->name ?? 'Veyra Raport' }}.</p>
+        <div class="space-y-4 sm:space-y-5">
+            {{-- Hero / Banner --}}
+            <div class="relative overflow-hidden rounded-[28px] border border-emerald-200/60 bg-gradient-to-br from-[#0a5a43] via-[#148a62] to-[#67d3a7] p-5 sm:p-7 text-white shadow-lg">
+                <div class="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -left-10 bottom-0 h-36 w-36 rounded-full bg-emerald-200/10 blur-2xl"></div>
+                <div class="absolute right-6 top-6 hidden sm:flex h-24 w-24 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15">
+                    <i class="fa-solid fa-chart-column text-4xl text-white/70"></i>
                 </div>
-                <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2 sm:gap-2.5">
-                    <div class="rounded-2xl bg-white/10 px-3 sm:px-4 py-3 ring-1 ring-white/15 backdrop-blur-sm min-w-0">
-                        <p class="text-[10px] uppercase tracking-wider text-emerald-100/80">Tahun Ajaran</p>
-                        <p class="mt-1 text-[13px] sm:text-sm font-semibold leading-snug">{{ $stats['academic_year'] }} <span class="text-emerald-100/80 font-normal">• Smt {{ $stats['semester'] }}</span></p>
-                    </div>
-                    <div class="rounded-2xl bg-white/10 px-3 sm:px-4 py-3 ring-1 ring-white/15 backdrop-blur-sm min-w-0">
-                        <p class="text-[10px] uppercase tracking-wider text-emerald-100/80">Tanggal</p>
-                        <p class="mt-1 text-[13px] sm:text-sm font-semibold leading-snug">{{ now()->translatedFormat('d M Y') }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <a href="{{ route('scores.index') }}" class="group rounded-2xl border border-emerald-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0"><p class="text-sm font-semibold text-gray-800">Input Nilai</p><p class="mt-1 text-[11px] sm:text-xs text-gray-500 leading-relaxed">Isi dan kelola nilai asesmen.</p></div>
-                    <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 group-hover:bg-emerald-600 group-hover:text-white transition"><i class="fa-solid fa-pen-to-square"></i></div>
-                </div>
-                <span class="mt-3 sm:mt-4 inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-emerald-700">Buka <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
-            </a>
-            <a href="{{ route('reports.index') }}" class="group rounded-2xl border border-amber-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0"><p class="text-sm font-semibold text-gray-800">Cetak Rapor</p><p class="mt-1 text-[11px] sm:text-xs text-gray-500 leading-relaxed">Pantau status dan cetak rapor.</p></div>
-                    <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 group-hover:bg-amber-500 group-hover:text-white transition"><i class="fa-solid fa-print"></i></div>
-                </div>
-                <span class="mt-3 sm:mt-4 inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-amber-700">Buka <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
-            </a>
-            <a href="{{ route('classes.index') }}" class="group rounded-2xl border border-teal-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0"><p class="text-sm font-semibold text-gray-800">Data Kelas</p><p class="mt-1 text-[11px] sm:text-xs text-gray-500 leading-relaxed">Lihat rombel dan peserta didik.</p></div>
-                    <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-100 group-hover:bg-teal-600 group-hover:text-white transition"><i class="fa-solid fa-school"></i></div>
-                </div>
-                <span class="mt-3 sm:mt-4 inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-teal-700">Buka <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
-            </a>
-            <a href="{{ route('students.index') }}" class="group rounded-2xl border border-sky-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0"><p class="text-sm font-semibold text-gray-800">Data Siswa</p><p class="mt-1 text-[11px] sm:text-xs text-gray-500 leading-relaxed">Cari dan kelola data siswa.</p></div>
-                    <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-100 group-hover:bg-sky-600 group-hover:text-white transition"><i class="fa-solid fa-user-graduate"></i></div>
-                </div>
-                <span class="mt-3 sm:mt-4 inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-sky-700">Buka <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="stat-card rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-2"><p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-gray-500">Total Siswa</p><div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fa-solid fa-users"></i></div></div>
-                <p class="mt-3 text-2xl sm:text-3xl font-bold text-gray-900">{{ number_format($stats['total_students']) }}</p>
-                <p class="mt-1 text-[11px] sm:text-xs text-emerald-700">Siswa terdaftar</p>
-            </div>
-            <div class="stat-card rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-2"><p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-gray-500">Rombel</p><div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><i class="fa-solid fa-chalkboard"></i></div></div>
-                <p class="mt-3 text-2xl sm:text-3xl font-bold text-gray-900">{{ number_format($stats['total_classes']) }}</p>
-                <p class="mt-1 text-[11px] sm:text-xs text-gray-500">Kelas aktif</p>
-            </div>
-            <div class="stat-card rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-2"><p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-gray-500">Rapor Terkunci</p><div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i class="fa-solid fa-lock"></i></div></div>
-                <p class="mt-3 text-2xl sm:text-3xl font-bold text-gray-900">{{ number_format($stats['locked_reports']) }}</p>
-                <p class="mt-1 text-[11px] sm:text-xs text-amber-700">{{ $stats['locked_percentage'] }}% dari total</p>
-            </div>
-            <div class="stat-card rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm">
-                <div class="flex items-center justify-between gap-2"><p class="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-gray-500">Rapor Draf</p><div class="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><i class="fa-solid fa-file-lines"></i></div></div>
-                <p class="mt-3 text-2xl sm:text-3xl font-bold text-gray-900">{{ number_format($stats['pending_reports']) }}</p>
-                <p class="mt-1 text-[11px] sm:text-xs text-sky-700">Perlu ditinjau</p>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div class="xl:col-span-2 rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-                <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-6 py-4">
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-800">Aktivitas Penilaian Terkini</h3>
-                        <p class="mt-0.5 text-xs text-gray-500">Nilai yang baru diinput/diperbarui.</p>
-                    </div>
-                    <a href="{{ route('scores.index') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition">Input nilai <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead class="bg-gray-50/80 text-xs uppercase tracking-wide text-gray-500">
-                            <tr>
-                                <th class="px-6 py-3 text-left font-semibold">Siswa</th>
-                                <th class="px-6 py-3 text-left font-semibold">Kelas</th>
-                                <th class="px-6 py-3 text-left font-semibold">Mapel</th>
-                                <th class="px-6 py-3 text-center font-semibold">Nilai</th>
-                                <th class="px-6 py-3 text-right font-semibold">Waktu</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse($recentScores as $score)
-                            <tr class="hover:bg-emerald-50/30 transition">
-                                <td class="px-6 py-3.5">
-                                    <div class="flex items-center gap-3">
-                                        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">{{ strtoupper(substr($score->student->user->name ?? '-', 0, 1)) }}</div>
-                                        <span class="font-medium text-gray-800">{{ $score->student->user->name ?? '-' }}</span>
-                                    </div>
-                                </td>
-                                <td class="px-6 py-3.5 text-gray-600">{{ $score->assessment->teacherSubjectClass->class->name ?? '-' }}</td>
-                                <td class="px-6 py-3.5 text-gray-600">{{ $score->assessment->teacherSubjectClass->subject->name ?? '-' }}</td>
-                                <td class="px-6 py-3.5 text-center"><span class="inline-flex min-w-[52px] items-center justify-center rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-100">{{ number_format($score->score, 2, ',', '.') }}</span></td>
-                                <td class="px-6 py-3.5 text-right text-xs text-gray-400">{{ $score->updated_at?->diffForHumans() ?? '-' }}</td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="5" class="px-6 py-12 text-center">
-                                    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-400"><i class="fa-regular fa-clipboard"></i></div>
-                                    <p class="text-sm font-medium text-gray-600">Belum ada aktivitas penilaian</p>
-                                    <p class="mt-1 text-xs text-gray-400">Nilai yang Anda input akan muncul di sini.</p>
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-                <div class="border-b border-gray-100 px-6 py-4">
-                    <h3 class="text-sm font-bold text-gray-800">Ringkasan Rapor</h3>
-                    <p class="mt-0.5 text-xs text-gray-500">Progres penguncian rapor sekolah.</p>
-                </div>
-                <div class="p-6 space-y-5">
-                    <div>
-                        <div class="flex items-center justify-between text-sm"><span class="text-gray-600">Rapor Sah (Dikunci)</span><span class="font-semibold text-emerald-700">{{ $stats['locked_reports'] }} <span class="text-gray-400 font-normal">({{ $stats['locked_percentage'] }}%)</span></span></div>
-                        <div class="mt-2 h-2.5 w-full rounded-full bg-gray-100"><div class="h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: {{ $stats['locked_percentage'] }}%"></div></div>
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between text-sm"><span class="text-gray-600">Rapor Draf</span><span class="font-semibold text-amber-700">{{ $stats['pending_reports'] }} <span class="text-gray-400 font-normal">({{ $stats['pending_percentage'] }}%)</span></span></div>
-                        <div class="mt-2 h-2.5 w-full rounded-full bg-gray-100"><div class="h-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-500" style="width: {{ $stats['pending_percentage'] }}%"></div></div>
-                    </div>
-                    <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-4">
-                        <div class="flex items-start gap-3">
-                            <div class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-emerald-600 ring-1 ring-emerald-100"><i class="fa-solid fa-circle-info text-sm"></i></div>
-                            <div>
-                                <p class="text-xs font-semibold text-emerald-900">Tips guru</p>
-                                <p class="mt-1 text-[11px] leading-relaxed text-emerald-800/80">Pastikan seluruh nilai asesmen terisi sebelum rapor dikunci oleh admin/wali kelas.</p>
+                <div class="relative">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-50 ring-1 ring-white/15">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-200"></span>VEYRA RAPORT
+                            </p>
+                            <p class="mt-4 text-[13px] sm:text-sm text-emerald-50/80">{{ $greeting }},</p>
+                            <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight leading-tight">{{ $fullName }}</h2>
+                            <p class="mt-1 text-[13px] sm:text-sm text-emerald-50/85">{{ $subjectLabel }}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+                                <i class="fa-regular fa-bell"></i>
+                                @if($notifCount > 0)
+                                    <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-amber-950 ring-2 ring-[#148a62]">{{ $notifCount }}</span>
+                                @endif
                             </div>
+                            <div class="hidden sm:flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/15 font-bold">{{ strtoupper(substr($fullName, 0, 1)) }}</div>
                         </div>
                     </div>
-                    <div class="space-y-2 pt-1 text-xs">
-                        <div class="flex items-center justify-between text-gray-500"><span>Total berkas rapor</span><span class="font-semibold text-gray-800">{{ $stats['total_reports'] }}</span></div>
-                        <div class="flex items-center justify-between text-gray-500"><span>Tahun ajaran</span><span class="font-semibold text-gray-800">{{ $stats['academic_year'] }}</span></div>
-                        <div class="flex items-center justify-between text-gray-500"><span>Semester</span><span class="font-semibold text-gray-800">{{ $stats['semester'] }}</span></div>
+
+                    <div class="mt-6 max-w-xl">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-100/75">Dashboard Guru</p>
+                        <h3 class="mt-2 text-xl sm:text-2xl font-bold leading-tight">Kelola nilai dan rapor dengan mudah, <span class="text-[#bff3dd]">untuk pendidikan yang lebih baik.</span></h3>
+                        <p class="mt-2 text-[13px] sm:text-sm text-emerald-50/80 leading-relaxed">Pantau progres penilaian, rekap rapor, dan Projek P5 dari satu tempat.</p>
+                    </div>
+
+                    <div class="mt-5 flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-medium ring-1 ring-white/15"><i class="fa-regular fa-calendar"></i>{{ $stats['academic_year'] }} • Semester {{ $stats['semester'] }}</span>
+                        <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-medium ring-1 ring-white/15"><i class="fa-regular fa-clock"></i>{{ now()->translatedFormat('d M Y') }}</span>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="px-6 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/5 via-teal-500/5 to-transparent">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold shadow-sm"><i class="fa-solid fa-trophy"></i></div>
+            {{-- Stats --}}
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                @foreach($statsCards as $card)
+                    @php $t = $toneMap[$card['tone']]; @endphp
+                    <div class="stat-card rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm min-w-0">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-[11px] sm:text-xs font-medium text-gray-500 leading-snug">{{ $card['label'] }}</p>
+                                <p class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">{{ $card['value'] }}</p>
+                                <p class="mt-1 text-[10px] sm:text-[11px] text-gray-400 leading-snug">{{ $card['sub'] }}</p>
+                            </div>
+                            <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl {{ $t['bg'] }} {{ $t['text'] }} ring-1 {{ $t['ring'] }}">
+                                <i class="fa-solid {{ $card['icon'] }}"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 h-1.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                            <div class="h-1.5 rounded-full bg-gradient-to-r {{ $t['bar'] }}" style="width: {{ $card['label'] === 'Data Lengkap' ? $completeness : min(100, max(18, (int) filter_var($card['value'], FILTER_SANITIZE_NUMBER_INT))) }}%"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Main menu shortcuts --}}
+            <div>
+                <div class="flex items-center justify-between gap-3 mb-3">
                     <div>
-                        <h3 class="font-bold text-gray-800 text-base">Peringkat 10 Besar Siswa</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Berdasarkan rata-rata nilai seluruh mata pelajaran aktif.</p>
+                        <h3 class="text-sm sm:text-base font-bold text-gray-800">Menu Utama</h3>
+                        <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Akses cepat fitur yang sering digunakan.</p>
                     </div>
                 </div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg shadow-sm text-xs text-gray-600"><i class="fa-solid fa-calendar-days text-gray-400"></i> {{ $stats['academic_year'] }}</span>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <a href="{{ route('dashboard') }}" class="group rounded-2xl border border-emerald-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0 {{ request()->routeIs('dashboard') ? 'ring-2 ring-emerald-200' : '' }}">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 group-hover:bg-emerald-600 group-hover:text-white transition"><i class="fa-solid fa-house text-lg"></i></div>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">Dashboard</p>
+                        <p class="mt-1 text-[11px] text-gray-500 leading-relaxed">Ringkasan aktivitas guru.</p>
+                    </a>
+                    <a href="{{ route('scores.index') }}" class="group rounded-2xl border border-sky-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-100 group-hover:bg-sky-600 group-hover:text-white transition"><i class="fa-solid fa-pen-to-square text-lg"></i></div>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">Input Nilai</p>
+                        <p class="mt-1 text-[11px] text-gray-500 leading-relaxed">Kelola nilai asesmen siswa.</p>
+                    </a>
+                    <a href="{{ route('reports.index') }}" class="group rounded-2xl border border-amber-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 group-hover:bg-amber-500 group-hover:text-white transition"><i class="fa-solid fa-file-lines text-lg"></i></div>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">Rekap Rapor</p>
+                        <p class="mt-1 text-[11px] text-gray-500 leading-relaxed">Pantau dan cetak rapor.</p>
+                    </a>
+                    <a href="{{ route('p5.index') }}" class="group rounded-2xl border border-violet-100 bg-white p-4 sm:p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md min-w-0">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 ring-1 ring-violet-100 group-hover:bg-violet-600 group-hover:text-white transition"><i class="fa-solid fa-shapes text-lg"></i></div>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">Projek P5</p>
+                        <p class="mt-1 text-[11px] text-gray-500 leading-relaxed">Projek Profil Pelajar Pancasila.</p>
+                    </a>
+                </div>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-gray-50/80 text-gray-500 text-xs uppercase font-semibold">
-                        <tr>
-                            <th class="py-3 px-6 text-center w-16">Peringkat</th>
-                            <th class="py-3 px-6">Nama Siswa</th>
-                            <th class="py-3 px-6">NIS / NISN</th>
-                            <th class="py-3 px-6">Kelas</th>
-                            <th class="py-3 px-6 text-center">Rata-Rata</th>
-                            <th class="py-3 px-6 text-center">Predikat</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse($topStudents ?? [] as $index => $ts)
-                        <tr class="hover:bg-emerald-50/30 transition">
-                            <td class="py-4 px-6 text-center">
-                                @if($index == 0)
-                                    <div class="w-8 h-8 mx-auto rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-amber-100">1</div>
-                                @elseif($index == 1)
-                                    <div class="w-8 h-8 mx-auto rounded-full bg-gradient-to-br from-gray-300 to-gray-400 text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-gray-100">2</div>
-                                @elseif($index == 2)
-                                    <div class="w-8 h-8 mx-auto rounded-full bg-gradient-to-br from-orange-300 to-orange-500 text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-orange-100">3</div>
-                                @else
-                                    <div class="w-8 h-8 mx-auto rounded-full bg-gray-100 text-gray-500 flex items-center justify-center font-bold text-sm">{{ $index + 1 }}</div>
-                                @endif
-                            </td>
-                            <td class="py-4 px-6 font-semibold text-gray-800"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">{{ strtoupper(substr($ts['name'], 0, 1)) }}</div><span>{{ $ts['name'] }}</span></div></td>
-                            <td class="py-4 px-6"><div class="text-xs font-mono text-gray-800 font-medium">{{ $ts['nis'] }}</div><div class="text-[11px] font-mono text-gray-400">{{ $ts['nisn'] }}</div></td>
-                            <td class="py-4 px-6"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">{{ $ts['class_name'] }}</span></td>
-                            <td class="py-4 px-6 text-center"><span class="text-base font-bold text-gray-900 font-mono">{{ number_format($ts['average_score'], 2, ',', '.') }}</span></td>
-                            <td class="py-4 px-6 text-center">
-                                @if($ts['average_score'] >= 85)
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">A (Istimewa)</span>
-                                @elseif($ts['average_score'] >= 75)
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">B (Amat Baik)</span>
-                                @elseif($ts['average_score'] >= 65)
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">C (Cukup)</span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">D (Perlu Bimbingan)</span>
-                                @endif
-                            </td>
-                        </tr>
-                        @empty
-                        <tr><td colspan="6" class="py-10 text-center text-gray-400"><i class="fa-solid fa-trophy text-3xl mb-2 text-gray-300 block"></i>Belum ada data nilai asesmen yang mencukupi untuk pemeringkatan.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+
+            {{-- Recent activity + summary --}}
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+                <div class="xl:col-span-2 rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+                    <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-5 sm:px-6 py-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-gray-800">Aktivitas Terbaru</h3>
+                            <p class="mt-0.5 text-[11px] sm:text-xs text-gray-500">Aktivitas terbaru dari akun Anda.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100">Realtime</span>
+                    </div>
+                    <div class="p-5 sm:p-6">
+                        @php
+                            $timeline = collect($teacherActivities ?? [])->take(6);
+                        @endphp
+                        @if($timeline->count() > 0)
+                            <div class="space-y-4">
+                                @foreach($timeline as $act)
+                                    <div class="flex gap-3 sm:gap-4">
+                                        <div class="flex flex-col items-center">
+                                            <div class="mt-0.5 flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 shrink-0">
+                                                <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+                                            </div>
+                                            @if(!$loop->last)
+                                                <div class="mt-2 w-px flex-1 bg-emerald-100"></div>
+                                            @endif
+                                        </div>
+                                        <div class="min-w-0 pb-1">
+                                            <p class="text-sm font-semibold text-gray-800 leading-snug">{{ $act->description ?: ucfirst(str_replace('_', ' ', $act->action)) }}</p>
+                                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500">
+                                                <span class="inline-flex items-center gap-1"><i class="fa-regular fa-clock"></i>{{ $act->created_at?->diffForHumans() ?? '-' }}</span>
+                                                <span class="text-gray-300">•</span>
+                                                <span class="inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-500"></i>{{ ucfirst(str_replace('_', ' ', $act->action)) }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 px-6 py-10 text-center">
+                                <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-gray-400 ring-1 ring-gray-100 shadow-sm"><i class="fa-regular fa-clipboard"></i></div>
+                                <p class="text-sm font-semibold text-gray-700">Belum ada aktivitas terbaru</p>
+                                <p class="mt-1 text-xs text-gray-500 leading-relaxed">Aktivitas input nilai dan pengelolaan rapor Anda akan muncul di sini.</p>
+                                <a href="{{ route('scores.index') }}" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">Mulai Input Nilai <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+                    <div class="border-b border-gray-100 px-5 sm:px-6 py-4">
+                        <h3 class="text-sm sm:text-base font-bold text-gray-800">Ringkasan Rapor</h3>
+                        <p class="mt-0.5 text-[11px] sm:text-xs text-gray-500">Progres rapor sekolah.</p>
+                    </div>
+                    <div class="p-5 sm:p-6 space-y-5">
+                        <div>
+                            <div class="flex items-center justify-between text-sm"><span class="text-gray-600">Rapor Terkunci</span><span class="font-semibold text-emerald-700">{{ $stats['locked_reports'] }} <span class="text-gray-400 font-normal">({{ $stats['locked_percentage'] }}%)</span></span></div>
+                            <div class="mt-2 h-2.5 w-full rounded-full bg-gray-100"><div class="h-2.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: {{ $stats['locked_percentage'] }}%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-sm"><span class="text-gray-600">Rapor Draf</span><span class="font-semibold text-amber-700">{{ $stats['pending_reports'] }} <span class="text-gray-400 font-normal">({{ $stats['pending_percentage'] }}%)</span></span></div>
+                            <div class="mt-2 h-2.5 w-full rounded-full bg-gray-100"><div class="h-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400" style="width: {{ $stats['pending_percentage'] }}%"></div></div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-4">
+                            <p class="text-xs font-semibold text-emerald-900">Tips guru</p>
+                            <p class="mt-1 text-[11px] leading-relaxed text-emerald-800/80">Lengkapi nilai asesmen secara berkala agar rekap rapor dan proses penguncian berjalan lancar.</p>
+                        </div>
+                        <div class="space-y-2 pt-1 text-xs">
+                            <div class="flex items-center justify-between text-gray-500"><span>Total berkas rapor</span><span class="font-semibold text-gray-800">{{ $stats['total_reports'] }}</span></div>
+                            <div class="flex items-center justify-between text-gray-500"><span>Penilaian bulan ini</span><span class="font-semibold text-gray-800">{{ number_format($stats['teacher_scores_this_month'] ?? 0) }}</span></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-
     @else
         {{-- ================= SCHOOL ADMIN VIEW ================= --}}
 

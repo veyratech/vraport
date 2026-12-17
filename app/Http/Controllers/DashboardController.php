@@ -108,6 +108,68 @@ class DashboardController extends Controller
         ->take(5)
         ->get();
 
+        // Teacher-specific dashboard data (real data, no schema changes)
+        $teacherStats = null;
+        $teacherActivities = collect();
+        $teacherSubjectNames = collect();
+        if ($user->role === 'teacher') {
+            $assignmentsQuery = \App\Models\TeacherSubjectClass::query()
+                ->where('teacher_id', $user->id)
+                ->with(['subject:id,name', 'class:id,name'])
+                ->when($user->school_id, fn($q) => $q->whereHas('class', fn($cq) => $cq->where('school_id', $user->school_id)));
+
+            if ($activeAcademicYear) {
+                $assignmentsQuery->where('academic_year_id', $activeAcademicYear->id);
+            }
+
+            $assignments = $assignmentsQuery->get();
+            $teacherClassIds = $assignments->pluck('class_id')->filter()->unique()->values();
+            $teacherTscIds = $assignments->pluck('id')->filter()->unique()->values();
+            $teacherSubjectNames = $assignments->pluck('subject.name')->filter()->unique()->values();
+
+            $teacherStudentsCount = $teacherClassIds->isEmpty()
+                ? 0
+                : Student::whereIn('class_id', $teacherClassIds)->when($user->school_id, fn($q) => $q->where('school_id', $user->school_id))->count();
+
+            $teacherScoresThisMonth = $teacherTscIds->isEmpty()
+                ? 0
+                : StudentScore::whereHas('assessment', fn($q) => $q->whereIn('teacher_subject_class_id', $teacherTscIds))
+                    ->whereMonth('updated_at', now()->month)
+                    ->whereYear('updated_at', now()->year)
+                    ->count();
+
+            $expectedEntries = 0;
+            $filledEntries = 0;
+            if ($teacherTscIds->isNotEmpty()) {
+                $assessmentRows = \App\Models\Assessment::whereIn('teacher_subject_class_id', $teacherTscIds)->get(['id', 'teacher_subject_class_id']);
+                $assessmentIds = $assessmentRows->pluck('id');
+                $studentsByClass = Student::whereIn('class_id', $teacherClassIds)->get(['id', 'class_id'])->groupBy('class_id');
+                foreach ($assessmentRows as $assess) {
+                    $tsc = $assignments->firstWhere('id', $assess->teacher_subject_class_id);
+                    $expectedEntries += ($studentsByClass[$tsc->class_id ?? 0] ?? collect())->count();
+                }
+                $filledEntries = $assessmentIds->isEmpty() ? 0 : StudentScore::whereIn('assessment_id', $assessmentIds)->whereNotNull('score')->count();
+            }
+            $teacherCompleteness = $expectedEntries > 0 ? (int) round(($filledEntries / $expectedEntries) * 100) : 0;
+
+            $stats['teacher_classes'] = $teacherClassIds->count();
+            $stats['teacher_students'] = $teacherStudentsCount;
+            $stats['teacher_scores_this_month'] = $teacherScoresThisMonth;
+            $stats['teacher_completeness'] = $teacherCompleteness;
+
+            $teacherStats = [
+                'classes' => $teacherClassIds->count(),
+                'students' => $teacherStudentsCount,
+                'scores_this_month' => $teacherScoresThisMonth,
+                'completeness' => $teacherCompleteness,
+            ];
+
+            $teacherActivities = ActivityLog::where('user_id', $user->id)
+                ->latest()
+                ->take(6)
+                ->get();
+        }
+
         // Top 10 Students Leaderboard - optimized with eager loading to avoid N+1 queries
         $schoolId = $user->school_id;
 
@@ -175,6 +237,6 @@ class DashboardController extends Controller
         usort($topStudents, fn($a, $b) => $b['average_score'] <=> $a['average_score']);
         $topStudents = array_slice($topStudents, 0, 10);
 
-        return view('dashboard.index', compact('stats', 'isSuperAdmin', 'recentScores', 'topStudents'));
+        return view('dashboard.index', compact('stats', 'isSuperAdmin', 'recentScores', 'topStudents', 'teacherStats', 'teacherActivities', 'teacherSubjectNames'));
     }
 }
