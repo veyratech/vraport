@@ -16,8 +16,6 @@
 # Database
 /database/*.sql
 /database/*.db
-/database/migrations/*.php
-/database/seeds/*.php
 
 # Routes
 /routes.php
