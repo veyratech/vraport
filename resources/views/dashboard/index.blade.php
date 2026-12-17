@@ -15,13 +15,13 @@
 
     @if($isSuperAdmin)
         {{-- ================= SUPER ADMIN VEYRA EDUCATE VIEW ================= --}}
-        <div class="bg-gradient-to-r from-blue-700 via-indigo-700 to-primary p-6 rounded-2xl text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="bg-gradient-to-r from-[#0f5f4a] via-[#1a8a63] to-[#2ea879] p-6 rounded-2xl text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold uppercase tracking-wider mb-2">
                     Super Admin Console &bull; Veyra Educate
                 </span>
                 <h2 class="text-2xl font-bold">Ringkasan Eksekutif Platform</h2>
-                <p class="text-blue-100 text-xs sm:text-sm mt-1">Pantau kemitraan lembaga, status lisensi, aktivitas rapor digital, dan kontrol platform secara menyeluruh.</p>
+                <p class="text-emerald-50/85 text-xs sm:text-sm mt-1">Pantau kemitraan lembaga, status lisensi, aktivitas rapor digital, dan kontrol platform secara menyeluruh.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
                 <button type="button" onclick="openAnnouncementModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white rounded-xl text-xs font-bold transition border border-white/20 shadow-sm">
@@ -52,7 +52,7 @@
                             <i class="fa-solid fa-check"></i> {{ $stats['active_schools'] }} aktif &bull; {{ $stats['trial_schools'] }} trial
                         </p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
                         <i class="fa-solid fa-school-flag"></i>
                     </div>
                 </div>
@@ -63,9 +63,9 @@
                     <div>
                         <p class="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">Total Siswa Terdaftar</p>
                         <p class="text-3xl font-bold text-gray-800">{{ number_format($stats['total_students']) }}</p>
-                        <p class="text-xs text-indigo-600 mt-1 font-semibold">Di seluruh sekolah mitra</p>
+                        <p class="text-xs text-teal-700 mt-1 font-semibold">Di seluruh sekolah mitra</p>
                     </div>
-                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-xl">
                         <i class="fa-solid fa-user-graduate"></i>
                     </div>
                 </div>
@@ -108,7 +108,7 @@
                         <h3 class="font-bold text-gray-800 text-sm">Lembaga Mitra Baru Mendaftar</h3>
                         <p class="text-xs text-gray-400">Pendaftaran terbaru beserta akses penyamaran admin.</p>
                     </div>
-                    <a href="{{ route('schools.index') }}" class="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+                    <a href="{{ route('schools.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
                         <span>Lihat Semua ({{ $stats['total_schools'] }})</span>
                         <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </a>
@@ -129,7 +129,7 @@
                             @forelse($recentSchools as $sch)
                             <tr class="hover:bg-gray-50/70 transition">
                                 <td class="py-3 px-5">
-                                    <a href="{{ route('schools.show', $sch->id) }}" class="font-bold text-gray-800 hover:text-primary transition flex items-center gap-1.5">
+                                    <a href="{{ route('schools.show', $sch->id) }}" class="font-bold text-gray-800 hover:text-emerald-700 transition flex items-center gap-1.5">
                                         <span>{{ $sch->name }}</span>
                                         <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-gray-300"></i>
                                     </a>
@@ -137,10 +137,10 @@
                                 </td>
                                 <td class="py-3 px-5">
                                     <div class="font-medium text-gray-800">{{ $sch->npsn ?? '-' }}</div>
-                                    <span class="text-[9px] font-bold bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded">{{ $sch->level }}</span>
+                                    <span class="text-[9px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">{{ $sch->level }}</span>
                                 </td>
                                 <td class="py-3 px-5 text-center">
-                                    <span class="font-bold text-blue-600">{{ $sch->students_count }}</span> Siswa &bull;
+                                    <span class="font-bold text-emerald-700">{{ $sch->students_count }}</span> Siswa &bull;
                                     <span class="font-bold text-purple-600">{{ $sch->classes_count }}</span> Kelas
                                 </td>
                                 <td class="py-3 px-5 text-center">
@@ -216,7 +216,7 @@
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
                     <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
                         <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-clock-rotate-left text-primary"></i>
+                            <i class="fa-solid fa-clock-rotate-left text-emerald-700"></i>
                             <h4 class="font-bold text-gray-800 text-xs uppercase tracking-wider">Log Aktivitas Platform</h4>
                         </div>
                     </div>
@@ -224,7 +224,7 @@
                     <div class="space-y-3.5 max-h-80 overflow-y-auto pr-1">
                         @forelse($recentActivities as $act)
                         <div class="flex items-start gap-2.5 text-xs">
-                            <div class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5 text-[11px]">
+                            <div class="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5 text-[11px]">
                                 <i class="fa-solid fa-bolt"></i>
                             </div>
                             <div class="flex-1">
@@ -233,7 +233,7 @@
                                     <span>{{ $act->created_at->diffForHumans() }}</span>
                                     @if($act->school)
                                         <span>&bull;</span>
-                                        <span class="text-blue-600 font-semibold">{{ $act->school->name }}</span>
+                                        <span class="text-emerald-700 font-semibold">{{ $act->school->name }}</span>
                                     @endif
                                 </div>
                             </div>
@@ -271,7 +271,7 @@
 
                     <div class="flex items-center gap-2 p-3 bg-amber-50 rounded-xl border border-amber-200">
                         <input type="checkbox" id="is_active_toggle" name="is_active" value="1" {{ $announcement['is_active'] ? 'checked' : '' }}
-                            class="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary">
+                            class="w-4 h-4 text-emerald-700 rounded border-gray-300 focus:ring-emerald-500">
                         <label for="is_active_toggle" class="text-xs font-bold text-amber-900 cursor-pointer">
                             Aktifkan & Tayangkan Pengumuman Sekarang
                         </label>
@@ -279,7 +279,7 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Tipe Pesan</label>
-                        <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">
+                        <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="info" {{ $announcement['type'] === 'info' ? 'selected' : '' }}>Informasi (Biru)</option>
                             <option value="warning" {{ $announcement['type'] === 'warning' ? 'selected' : '' }}>Peringatan / Maintenance (Kuning)</option>
                             <option value="success" {{ $announcement['type'] === 'success' ? 'selected' : '' }}>Pengumuman Sukses / Rilis Fitur (Hijau)</option>
@@ -290,20 +290,20 @@
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Judul Pengumuman</label>
                         <input type="text" name="title" value="{{ $announcement['title'] }}" placeholder="Contoh: Jadwal Maintenance Server & Batas Akhir Nilai"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">Isi Pesan Pengumuman</label>
                         <textarea name="message" rows="3" placeholder="Tuliskan pesan yang ingin disampaikan ke seluruh sekolah mitra..."
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary">{{ $announcement['message'] }}</textarea>
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-emerald-500">{{ $announcement['message'] }}</textarea>
                     </div>
 
                     <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
                         <button type="button" onclick="closeAnnouncementModal()" class="px-4 py-2 border border-gray-200 text-gray-600 rounded-lg text-xs hover:bg-gray-50">
                             Batal
                         </button>
-                        <button type="submit" class="px-5 py-2 bg-primary hover:bg-blue-800 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                        <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm transition">
                             Simpan Pengumuman
                         </button>
                     </div>
@@ -332,10 +332,10 @@
                     <div>
                         <p class="text-sm text-gray-500 mb-1">Total Siswa</p>
                         <p class="text-3xl font-bold text-gray-800">{{ number_format($stats['total_students']) }}</p>
-                        <p class="text-xs text-blue-600 mt-1 font-medium">Siswa terdaftar</p>
+                        <p class="text-xs text-emerald-700 mt-1 font-medium">Siswa terdaftar</p>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
-                        <i class="fa-solid fa-user-graduate text-blue-600 text-xl"></i>
+                        <i class="fa-solid fa-user-graduate text-emerald-700 text-xl"></i>
                     </div>
                 </div>
             </div>
@@ -476,7 +476,7 @@
                         <i class="fa-solid fa-crown text-amber-600"></i>
                         Top 10 Siswa
                     </span>
-                    <a href="{{ route('reports.index') }}" class="text-xs text-primary font-semibold hover:underline">
+                    <a href="{{ route('reports.index') }}" class="text-xs text-emerald-700 font-semibold hover:underline">
                         Buku Leger Lengkap &rarr;
                     </a>
                 </div>
@@ -519,7 +519,7 @@
                             </td>
                             <td class="py-4 px-6 font-semibold text-gray-800">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-primary flex items-center justify-center font-bold text-xs">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
                                         {{ strtoupper(substr($ts['name'], 0, 1)) }}
                                     </div>
                                     <span>{{ $ts['name'] }}</span>
@@ -530,7 +530,7 @@
                                 <div class="text-[11px] font-mono text-gray-400">{{ $ts['nisn'] }}</div>
                             </td>
                             <td class="py-4 px-6">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-blue-100">
                                     {{ $ts['class_name'] }}
                                 </span>
                             </td>

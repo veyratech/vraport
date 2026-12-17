@@ -38,6 +38,8 @@ return [
     'veyra_sso' => [
         // Wajib diisi melalui environment variable; tidak ada fallback hardcoded.
         'secret' => env('SSO_VEYRA_SECRET'),
+        // URL portal SSO Veyra Educate untuk tombol login pada halaman login.
+        'login_url' => env('VEYRA_SSO_LOGIN_URL'),
     ],
 
 ];

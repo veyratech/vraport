@@ -4,24 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'E-Rapor')</title>
+    <title>@yield('title', 'VEYRA RAPORT')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
                     colors: {
-                        primary: '#1e40af',
-                        secondary: '#3b82f6',
+                        primary: '#1f9d6a',
+                        secondary: '#157a52',
+                        brand: {
+                            50: '#f2fbf7',
+                            100: '#dff5ea',
+                            700: '#157a52',
+                            800: '#116244',
+                            900: '#0f3d33',
+                        }
                     }
                 }
             }
         }
     </script>
     <style>
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
         :focus-visible {
-            outline: 2px solid #2563eb;
+            outline: 2px solid #1f9d6a;
             outline-offset: 2px;
             border-radius: 4px;
         }
@@ -47,7 +61,7 @@
     </style>
     @stack('styles')
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-[#f6faf8] min-h-screen text-slate-800">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:font-semibold">
         Lewati ke konten utama
     </a>
@@ -77,15 +91,20 @@
         <div id="sidebarBackdrop" class="fixed inset-0 bg-gray-900/50 z-20 hidden md:hidden" aria-hidden="true"></div>
 
         {{-- Sidebar --}}
-        <aside id="sidebar" aria-label="Navigasi utama" class="bg-primary text-white w-64 flex-shrink-0 fixed inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col">
-            <div class="p-6 border-b border-blue-700">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="bg-blue-500 text-white text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded">Veyra Educate</span>
+        <aside id="sidebar" aria-label="Navigasi utama" class="text-white w-64 flex-shrink-0 fixed inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col" style="background: linear-gradient(180deg, #0f4d40 0%, #13614f 45%, #167a5d 100%);">
+            <div class="p-6 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center overflow-hidden p-1 shrink-0">
+                        <img src="{{ asset('refrensi/logo-veyra-raport.png') }}" alt="Logo VEYRA RAPORT" class="w-full h-full object-contain">
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] uppercase font-bold tracking-[0.2em] text-emerald-100/80">Veyra Educate</p>
+                        <h1 class="text-base font-extrabold tracking-wide truncate text-white" title="{{ auth()->user()->school->name ?? 'VEYRA RAPORT' }}">
+                            {{ auth()->user()->school->name ?? 'VEYRA RAPORT' }}
+                        </h1>
+                    </div>
                 </div>
-                <h1 class="text-xl font-bold tracking-wide truncate" title="{{ auth()->user()->school->name ?? 'E-RAPOR' }}">
-                    {{ auth()->user()->school->name ?? 'E-RAPOR' }}
-                </h1>
-                <p class="text-blue-200 text-xs mt-1">
+                <p class="text-emerald-100/75 text-xs mt-3">
                     @if(auth()->user()->role === 'super_admin')
                         Platform Administrator
                     @else
@@ -98,49 +117,49 @@
                 <ul class="space-y-1 px-3">
                     @if(auth()->user()->role === 'student')
                     <li>
-                        <a href="{{ route('student.portal') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('student.portal*') ? 'bg-blue-700 font-semibold text-emerald-300' : 'text-blue-100' }}">
+                        <a href="{{ route('student.portal') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('student.portal*') ? 'bg-white/15 font-semibold text-emerald-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-graduation-cap w-5 text-center text-emerald-300"></i>
                             <span>Rapor Hasil Belajar</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('student.p5') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('student.p5*') ? 'bg-blue-700 font-semibold text-amber-300' : 'text-blue-100' }}">
+                        <a href="{{ route('student.p5') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('student.p5*') ? 'bg-white/15 font-semibold text-amber-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-award w-5 text-center text-amber-300"></i>
                             <span>Rapor Projek P5</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('student.skl.download') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('student.skl*') ? 'bg-blue-700 font-semibold text-emerald-300' : 'text-blue-100' }}">
+                        <a href="{{ route('student.skl.download') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('student.skl*') ? 'bg-white/15 font-semibold text-emerald-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-certificate w-5 text-center text-emerald-300"></i>
                             <span>Surat Kelulusan (SKL)</span>
                         </a>
                     </li>
                     @else
                     <li>
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('dashboard') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('dashboard') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-chart-line w-5 text-center"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
 
                     @if(auth()->user()->role === 'super_admin')
-                    <li class="pt-3 pb-1 px-4 text-[10px] font-bold text-blue-300 uppercase tracking-wider">
+                    <li class="pt-3 pb-1 px-4 text-[10px] font-bold text-emerald-100/70 uppercase tracking-wider">
                         Super Admin
                     </li>
                     <li>
-                        <a href="{{ route('schools.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('schools.*') ? 'bg-blue-700 font-semibold text-amber-300' : 'text-blue-100' }}">
+                        <a href="{{ route('schools.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('schools.*') ? 'bg-white/15 font-semibold text-amber-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-school-flag w-5 text-center text-amber-300"></i>
                             <span>Kelola Lembaga</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('schools.export') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition text-blue-100">
+                        <a href="{{ route('schools.export') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition text-emerald-50/90">
                             <i class="fa-solid fa-file-csv w-5 text-center text-emerald-300"></i>
                             <span>Ekspor Data Mitra</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('backups.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('backups.*') ? 'bg-blue-700 font-semibold text-indigo-300' : 'text-blue-100' }}">
+                        <a href="{{ route('backups.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('backups.*') ? 'bg-white/15 font-semibold text-indigo-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-database w-5 text-center text-indigo-300"></i>
                             <span>Cadangan Database</span>
                         </a>
@@ -148,77 +167,77 @@
                     @endif
 
                     @if(in_array(auth()->user()->role, ['school_admin', 'super_admin']))
-                    <li class="pt-3 pb-1 px-4 text-[10px] font-bold text-blue-300 uppercase tracking-wider">
+                    <li class="pt-3 pb-1 px-4 text-[10px] font-bold text-emerald-100/70 uppercase tracking-wider">
                         Data Master
                     </li>
                     <li>
-                        <a href="{{ route('school.profile') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('school.profile*') ? 'bg-blue-700 font-semibold text-emerald-300' : 'text-blue-100' }}">
+                        <a href="{{ route('school.profile') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('school.profile*') ? 'bg-white/15 font-semibold text-emerald-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-building-columns w-5 text-center text-emerald-300"></i>
                             <span>Profil & Kop Sekolah</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('academic-years.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('academic-years.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('academic-years.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('academic-years.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-calendar-days w-5 text-center"></i>
                             <span>Tahun Pelajaran</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('teachers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('teachers.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('teachers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('teachers.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-chalkboard-user w-5 text-center"></i>
                             <span>Guru & Staf</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('classes.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('classes.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('classes.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('classes.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-users-rectangle w-5 text-center"></i>
                             <span>Data Kelas</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('students.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('students.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('students.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('students.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-user-graduate w-5 text-center"></i>
                             <span>Data Siswa</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('subjects.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('subjects.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('subjects.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('subjects.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-book w-5 text-center"></i>
                             <span>Mata Pelajaran</span>
                         </a>
                     </li>
                     @endif
 
-                    <li class="pt-3 pb-1 px-4 text-[10px] font-bold text-blue-300 uppercase tracking-wider">
+                    <li class="pt-3 pb-1 px-4 text-[10px] font-bold text-emerald-100/70 uppercase tracking-wider">
                         Akademik & Rapor
                     </li>
                     <li>
-                        <a href="{{ route('scores.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('scores.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('scores.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('scores.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-pen-to-square w-5 text-center"></i>
                             <span>Input Nilai</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('reports.*') ? 'bg-blue-700 font-semibold' : 'text-blue-100' }}">
+                        <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('reports.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-file-lines w-5 text-center"></i>
                             <span>Rekap Rapor</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('p5.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('p5.*') ? 'bg-blue-700 font-semibold text-amber-300' : 'text-blue-100' }}">
+                        <a href="{{ route('p5.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('p5.*') ? 'bg-white/15 font-semibold text-amber-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-award w-5 text-center text-amber-300"></i>
                             <span>Projek P5 (Merdeka)</span>
                         </a>
                     </li>
                     @if(in_array(auth()->user()->role, ['school_admin', 'super_admin']))
                     <li>
-                        <a href="{{ route('graduation.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('graduation.*') ? 'bg-blue-700 font-semibold text-emerald-300' : 'text-blue-100' }}">
+                        <a href="{{ route('graduation.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('graduation.*') ? 'bg-white/15 font-semibold text-emerald-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-graduation-cap w-5 text-center text-emerald-300"></i>
                             <span>Kelulusan & SKL</span>
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('school-announcements.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-blue-700 transition {{ request()->routeIs('school-announcements.*') ? 'bg-blue-700 font-semibold text-sky-300' : 'text-blue-100' }}">
+                        <a href="{{ route('school-announcements.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('school-announcements.*') ? 'bg-white/15 font-semibold text-sky-300' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-bullhorn w-5 text-center text-sky-300"></i>
                             <span>Pengumuman Sekolah</span>
                         </a>
@@ -228,7 +247,7 @@
                 </ul>
             </nav>
 
-            <div class="p-4 border-t border-blue-700 text-xs text-blue-300 text-center">
+            <div class="p-4 border-t border-white/10 text-xs text-emerald-100/70 text-center">
                 &copy; {{ date('Y') }} E-Rapor v2.5
             </div>
         </aside>
@@ -240,7 +259,7 @@
             <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
                 <div class="flex items-center justify-between px-6 py-4">
                     <div class="flex items-center gap-4">
-                        <button id="sidebarToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Buka menu navigasi" class="md:hidden text-gray-600 hover:text-primary p-1.5 -ml-1.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <button id="sidebarToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Buka menu navigasi" class="md:hidden text-gray-600 hover:text-primary p-1.5 -ml-1.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                             <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
                         </button>
                         <h2 class="text-lg font-semibold text-gray-800">@yield('header-title', 'Dashboard')</h2>
@@ -253,7 +272,7 @@
                                 @csrf
                                 <div class="relative flex items-center">
                                     <i class="fa-solid fa-filter absolute left-2.5 text-xs text-primary"></i>
-                                    <select name="school_id" onchange="this.form.submit()" class="pl-7 pr-6 py-1.5 text-xs rounded-lg border {{ session('superadmin_active_school_id') ? 'border-primary bg-blue-50 text-blue-900 font-bold' : 'border-gray-200 bg-gray-50 text-gray-700 font-medium' }} outline-none focus:ring-2 focus:ring-primary cursor-pointer max-w-[200px] truncate" title="Filter seluruh modul master berdasarkan lembaga tertentu">
+                                    <select name="school_id" onchange="this.form.submit()" class="pl-7 pr-6 py-1.5 text-xs rounded-lg border {{ session('superadmin_active_school_id') ? 'border-primary bg-emerald-50 text-emerald-900 font-bold' : 'border-gray-200 bg-gray-50 text-gray-700 font-medium' }} outline-none focus:ring-2 focus:ring-primary cursor-pointer max-w-[200px] truncate" title="Filter seluruh modul master berdasarkan lembaga tertentu">
                                         <option value="all">🌐 Semua Lembaga Mitra</option>
                                         @foreach(\App\Models\School::orderBy('name')->get() as $s)
                                             <option value="{{ $s->id }}" {{ session('superadmin_active_school_id') == $s->id ? 'selected' : '' }}>
@@ -281,25 +300,44 @@
                             </span>
                         @endif
 
-                        <a href="{{ route('profile.show') }}" title="Pengaturan Akun & Profil" class="flex items-center gap-3 p-1.5 rounded-xl hover:bg-gray-100/80 transition group">
-                            <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-sm group-hover:scale-105 transition">
-                                {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                            </div>
-                            <div class="hidden sm:block text-left">
-                                <p class="text-sm font-semibold text-gray-800 group-hover:text-primary transition flex items-center gap-1.5">
-                                    <span>{{ auth()->user()->name ?? 'User' }}</span>
-                                    <i class="fa-solid fa-gear text-gray-400 group-hover:text-primary text-[11px] transition"></i>
-                                </p>
-                                <p class="text-[11px] text-gray-400 capitalize">{{ str_replace('_', ' ', auth()->user()->role ?? '-') }}</p>
-                            </div>
-                        </a>
-                        <form method="POST" action="{{ route('logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="flex items-center gap-2 px-3 sm:px-4 py-2 text-sm text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition cursor-pointer">
-                                <i class="fa-solid fa-right-from-bracket"></i>
-                                <span class="hidden sm:inline">Logout</span>
+                        <div class="relative" id="profileDropdownWrap">
+                            <button type="button" id="profileDropdownToggle" aria-haspopup="menu" aria-expanded="false" aria-controls="profileDropdownMenu"
+                                class="flex items-center gap-3 p-1.5 pr-2.5 rounded-xl hover:bg-gray-100/80 transition group cursor-pointer">
+                                <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-sm group-hover:scale-105 transition">
+                                    {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                                </div>
+                                <div class="hidden sm:block text-left">
+                                    <p class="text-sm font-semibold text-gray-800 group-hover:text-primary transition flex items-center gap-1.5">
+                                        <span>{{ auth()->user()->name ?? 'User' }}</span>
+                                        <i class="fa-solid fa-chevron-down text-gray-400 group-hover:text-primary text-[10px] transition" aria-hidden="true"></i>
+                                    </p>
+                                    <p class="text-[11px] text-gray-400 capitalize">{{ str_replace('_', ' ', auth()->user()->role ?? '-') }}</p>
+                                </div>
+                                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px] sm:hidden" aria-hidden="true"></i>
                             </button>
-                        </form>
+
+                            <div id="profileDropdownMenu" role="menu" aria-label="Menu profil"
+                                class="hidden absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-2xl shadow-lg shadow-gray-200/60 p-2 z-40">
+                                <div class="px-3 py-2 border-b border-gray-100 mb-1">
+                                    <p class="text-sm font-semibold text-gray-800 truncate">{{ auth()->user()->name ?? 'User' }}</p>
+                                    <p class="text-[11px] text-gray-500 truncate">{{ auth()->user()->email ?? '' }}</p>
+                                </div>
+                                <a href="{{ route('profile.show') }}" role="menuitem"
+                                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition">
+                                    <i class="fa-solid fa-user-gear w-4 text-center text-gray-400" aria-hidden="true"></i>
+                                    <span>Profil & Pengaturan</span>
+                                </a>
+                                <div class="my-1 border-t border-gray-100"></div>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" role="menuitem"
+                                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                        <i class="fa-solid fa-right-from-bracket w-4 text-center" aria-hidden="true"></i>
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -311,7 +349,7 @@
                 $announcementMessage = \App\Models\PlatformSetting::get('announcement_message');
                 $announcementType = \App\Models\PlatformSetting::get('announcement_type', 'info');
                 $annColors = [
-                    'info'    => 'bg-blue-50 border-blue-200 text-blue-900',
+                    'info'    => 'bg-emerald-50 border-emerald-200 text-emerald-900',
                     'warning' => 'bg-amber-50 border-amber-200 text-amber-900',
                     'success' => 'bg-emerald-50 border-emerald-200 text-emerald-900',
                     'danger'  => 'bg-red-50 border-red-200 text-red-900',
@@ -346,15 +384,15 @@
                     $activeContextSchool = \App\Models\School::find(session('superadmin_active_school_id'));
                 @endphp
                 @if($activeContextSchool)
-                    <div class="mx-6 mt-4 px-4 py-2 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between text-xs text-blue-800 shadow-sm">
+                    <div class="mx-6 mt-4 px-4 py-2 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-800 shadow-sm">
                         <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-building-columns text-primary"></i>
+                            <i class="fa-solid fa-building-columns text-emerald-600"></i>
                             <span>Menampilkan data khusus lembaga: <strong>{{ $activeContextSchool->name }}</strong> (Kode: {{ $activeContextSchool->code }})</span>
                         </div>
                         <form method="POST" action="{{ route('schools.switch-context') }}" class="inline">
                             @csrf
                             <input type="hidden" name="school_id" value="all">
-                            <button type="submit" class="text-blue-600 hover:text-blue-900 underline font-semibold cursor-pointer">
+                            <button type="submit" class="text-emerald-700 hover:text-emerald-900 underline font-semibold cursor-pointer">
                                 Tampilkan Semua Lembaga
                             </button>
                         </form>
@@ -367,7 +405,7 @@
                 @php
                     $flashTypes = [
                         'success' => ['bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'fa-circle-check', 'text-emerald-500'],
-                        'info'    => ['bg-blue-50', 'border-blue-200', 'text-blue-800', 'fa-circle-info', 'text-blue-500'],
+                        'info'    => ['bg-blue-50', 'border-blue-200', 'text-emerald-800', 'fa-circle-info', 'text-blue-500'],
                         'warning' => ['bg-amber-50', 'border-amber-200', 'text-amber-900', 'fa-triangle-exclamation', 'text-amber-500'],
                         'error'   => ['bg-red-50', 'border-red-200', 'text-red-800', 'fa-circle-exclamation', 'text-red-500'],
                     ];
@@ -440,6 +478,33 @@
                     if (backdrop) backdrop.classList.add('hidden');
                     document.body.style.overflow = '';
                 }
+            });
+
+            // Profile dropdown
+            const profileToggle = document.getElementById('profileDropdownToggle');
+            const profileMenu = document.getElementById('profileDropdownMenu');
+            const profileWrap = document.getElementById('profileDropdownWrap');
+
+            function setProfileDropdown(open) {
+                if (!profileMenu || !profileToggle) return;
+                profileMenu.classList.toggle('hidden', !open);
+                profileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            profileToggle?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = profileToggle.getAttribute('aria-expanded') === 'true';
+                setProfileDropdown(!isOpen);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (profileWrap && !profileWrap.contains(e.target)) {
+                    setProfileDropdown(false);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') setProfileDropdown(false);
             });
 
             // Flash messages: dismiss button + auto-hide.

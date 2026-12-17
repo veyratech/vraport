@@ -51,6 +51,11 @@ class SsoController extends Controller
                 ]);
             }
 
+            $accessError = $this->validateSsoAccess($user, $schoolCode);
+            if ($accessError) {
+                return redirect()->route('login')->withErrors(['email' => $accessError]);
+            }
+
             Auth::login($user);
             $request->session()->regenerate();
 
@@ -106,6 +111,11 @@ class SsoController extends Controller
             ]);
         }
 
+        $accessError = $this->validateSsoAccess($user, (string) $request->query('school_code', $request->query('school_id', '')));
+        if ($accessError) {
+            return redirect()->route('login')->withErrors(['email' => $accessError]);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
@@ -114,6 +124,41 @@ class SsoController extends Controller
         }
 
         return redirect()->route('dashboard')->with('status', 'Berhasil masuk melalui Single Sign-On Veyra Educate.');
+    }
+
+    /**
+     * Validate SSO access by role/school/subscription rules.
+     */
+    private function validateSsoAccess(User $user, string $schoolCode = ''): ?string
+    {
+        // Admin sekolah wajib melalui SSO dan harus terikat ke sekolah aktif.
+        if ($user->role === 'school_admin') {
+            $school = $user->school;
+
+            if (!$school) {
+                return 'Akun Admin Sekolah tidak terhubung ke data lembaga. Hubungi administrator platform.';
+            }
+
+            if ($schoolCode !== '') {
+                $matches = hash_equals((string) $school->code, $schoolCode)
+                    || hash_equals((string) $school->id, $schoolCode)
+                    || ((string) $school->npsn !== '' && hash_equals((string) $school->npsn, $schoolCode));
+
+                if (!$matches) {
+                    return 'Identitas lembaga pada token SSO tidak sesuai dengan akun Admin Sekolah ini.';
+                }
+            }
+
+            if ((string) $school->status === 'inactive') {
+                return 'Akses SSO ditolak karena status langganan/aktivasi sekolah tidak aktif.';
+            }
+
+            if ($school->subscription_expires_at && $school->subscription_expires_at->isPast() && !$school->subscription_expires_at->isToday()) {
+                return 'Akses SSO ditolak karena masa langganan aplikasi sekolah telah berakhir.';
+            }
+        }
+
+        return null;
     }
 
     /**

@@ -11,25 +11,44 @@ class LoginController extends Controller
 {
     public function show()
     {
-        return view('auth.login');
+        return view('auth.login', [
+            'ssoLoginUrl' => config('services.veyra_sso.login_url'),
+        ]);
     }
 
     public function store(Request $request)
     {
+        // Backward compatible: accept "username" (new UI) or "email" (legacy form/API clients).
+        $identifier = trim((string) ($request->input('username', $request->input('email', ''))));
+        $request->merge(['username' => $identifier]);
+
         $request->validate([
-            'email' => 'required|email',
+            'username' => 'required|string|max:255',
             'password' => 'required|string|min:6',
+        ], [
+            'username.required' => 'Username / email wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
-        if (!Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+        $user = \App\Models\User::where('email', $identifier)->first();
+
+        // Admin sekolah wajib masuk melalui SSO Veyra Educate.
+        if ($user && $user->role === 'school_admin') {
             throw ValidationException::withMessages([
-                'email' => ['Email atau password salah.'],
+                'username' => ['Akun Admin Sekolah wajib masuk melalui SSO Veyra Educate.'],
+            ]);
+        }
+
+        if (!Auth::attempt(['email' => $identifier, 'password' => $request->input('password')], $request->boolean('remember'))) {
+            throw ValidationException::withMessages([
+                'username' => ['Username/email atau password salah.'],
             ]);
         }
 
         $request->session()->regenerate();
 
-        if (Auth::user()->role === 'student') {
+        $user = Auth::user();
+        if ($user && $user->role === 'student') {
             return redirect()->route('student.portal');
         }
 
