@@ -295,7 +295,6 @@ class TeacherWebController extends Controller
         $imported = 0;
         $skipped = 0;
 
-        DB::beginTransaction();
         try {
             foreach ($rows as $row) {
                 if (!is_array($row)) continue;
@@ -320,8 +319,8 @@ class TeacherWebController extends Controller
                     continue;
                 }
 
-                // If user with this email already exists, skip to prevent collisions
-                if (User::where('email', $email)->exists()) {
+                // If user with this email already exists (including soft-deleted), skip to prevent collisions
+                if (User::withoutGlobalScopes()->withTrashed()->where('email', $email)->exists()) {
                     $skipped++;
                     continue;
                 }
@@ -330,22 +329,26 @@ class TeacherWebController extends Controller
                     $role = 'teacher';
                 }
 
-                User::create([
-                    'school_id' => $schoolId,
-                    'name'      => $nama,
-                    'email'     => $email,
-                    'password'  => Hash::make($pass),
-                    'role'      => $role,
-                ]);
-
-                $imported++;
+                try {
+                    User::create([
+                        'school_id' => $schoolId,
+                        'name'      => $nama,
+                        'email'     => $email,
+                        'password'  => Hash::make($pass),
+                        'role'      => $role,
+                    ]);
+                    $imported++;
+                } catch (\Illuminate\Database\QueryException $e) {
+                    if ((string) $e->getCode() === '23000') {
+                        $skipped++;
+                        continue;
+                    }
+                    throw $e;
+                }
             }
-
-            DB::commit();
         } catch (\Throwable $e) {
-            DB::rollBack();
             \Illuminate\Support\Facades\Log::error($e);
-            return redirect()->route('teachers.index')->with('error', 'Gagal mengimpor data. Coba periksa format file dan ulangi.');
+            return redirect()->route('teachers.index')->with('error', 'Gagal mengimpor data. Periksa format file dan ulangi. Detail: ' . $e->getMessage());
         }
 
         return redirect()->route('teachers.index')->with(
