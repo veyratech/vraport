@@ -208,48 +208,46 @@
 
     {{-- Stats Cards --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Rata-Rata Nilai</p>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider">Rata-Rata Nilai</p>
                 <p class="text-2xl font-black text-emerald-700 mt-1">
                     {{ $averageScore !== null ? number_format($averageScore, 1) : '-' }}
                 </p>
                 <span class="text-[11px] text-gray-500">Skala 0 - 100</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg sm:text-xl shrink-0 ring-1 ring-emerald-100">
                 <i class="fa-solid fa-chart-line"></i>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Mata Pelajaran</p>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider">Mata Pelajaran</p>
                 <p class="text-2xl font-black text-gray-800 mt-1">{{ count($subjectScores) }}</p>
                 <span class="text-[11px] text-emerald-600 font-medium">Semester Aktif</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center text-lg sm:text-xl shrink-0 ring-1 ring-teal-100">
                 <i class="fa-solid fa-book-bookmark"></i>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Kehadiran (Absensi)</p>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider">Kehadiran</p>
                 <p class="text-2xl font-black text-indigo-600 mt-1">
                     {{ $attendanceData['sick'] + $attendanceData['permission'] + $attendanceData['alpha'] }} <span class="text-xs font-normal text-gray-400">Hari</span>
                 </p>
-                <span class="text-[11px] text-gray-500">
-                    S: {{ $attendanceData['sick'] }} | I: {{ $attendanceData['permission'] }} | A: {{ $attendanceData['alpha'] }}
-                </span>
+                <span class="text-[11px] text-gray-500">S: {{ $attendanceData['sick'] }} | I: {{ $attendanceData['permission'] }} | A: {{ $attendanceData['alpha'] }}</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg sm:text-xl shrink-0 ring-1 ring-indigo-100">
                 <i class="fa-solid fa-calendar-check"></i>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Status Kelulusan</p>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs text-gray-400 font-medium uppercase tracking-wider">Status Rapor</p>
                 <p class="text-lg font-bold text-gray-800 mt-1">
                     @if($currentReportCard?->is_locked)
                         <span class="text-emerald-600">Terverifikasi</span>
@@ -259,21 +257,21 @@
                 </p>
                 <span class="text-[11px] text-gray-400">Kurikulum Merdeka</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-shield-check"></i>
+            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg sm:text-xl shrink-0 ring-1 ring-amber-100">
+                <i class="fa-solid fa-circle-check"></i>
             </div>
         </div>
     </div>
 
     {{-- Main Grades Table Card --}}
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h3 class="font-bold text-gray-800 text-lg">Capaian Hasil Belajar Peserta Didik</h3>
+                <h3 class="font-bold text-gray-800 text-base sm:text-lg">Capaian Hasil Belajar Peserta Didik</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Daftar nilai akhir dan catatan pencapaian kompetensi mata pelajaran.</p>
             </div>
-            <span class="text-xs text-gray-500 font-medium bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
-                <i class="fa-solid fa-info-circle text-blue-500 mr-1"></i> Asesmen Kurikulum Merdeka
+            <span class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100 w-fit">
+                <i class="fa-solid fa-circle-info"></i> Kurikulum Merdeka
             </span>
         </div>
 

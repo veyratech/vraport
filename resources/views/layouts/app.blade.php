@@ -380,7 +380,7 @@
             @endif
 
             {{-- Page Content --}}
-            <main id="main-content" class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 {{ auth()->user()->role === 'teacher' ? 'pb-24 md:pb-6' : '' }}">
+            <main id="main-content" class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 {{ in_array(auth()->user()->role, ['teacher', 'student']) ? 'pb-24 md:pb-6' : '' }}">
                 @php
                     $flashTypes = [
                         'success' => ['bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'fa-circle-check', 'text-emerald-500'],
@@ -478,6 +478,66 @@
             const sheet = document.getElementById('teacherMoreSheet');
             const close = document.getElementById('teacherMoreClose');
             const backdrop = document.getElementById('teacherMoreBackdrop');
+            if(!btn || !sheet) return;
+            const open = () => { sheet.classList.remove('hidden'); btn.setAttribute('aria-expanded','true'); };
+            const hide = () => { sheet.classList.add('hidden'); btn.setAttribute('aria-expanded','false'); };
+            btn.addEventListener('click', open);
+            close && close.addEventListener('click', hide);
+            backdrop && backdrop.addEventListener('click', hide);
+        })();
+    </script>
+    @endif
+
+    @if(auth()->user()->role === 'student')
+    {{-- Mobile Bottom Navigation (student) --}}
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-emerald-100/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]" style="padding-bottom: env(safe-area-inset-bottom);">
+        <div class="grid grid-cols-4 items-end px-2 pt-2 pb-1.5 max-w-lg mx-auto">
+            <a href="{{ route('student.portal') }}" class="flex flex-col items-center gap-1 py-2 rounded-xl {{ request()->routeIs('student.portal*') ? 'text-emerald-700' : 'text-gray-400' }}">
+                <div class="h-9 w-9 rounded-2xl flex items-center justify-center {{ request()->routeIs('student.portal*') ? 'bg-emerald-50 ring-1 ring-emerald-100' : '' }}"><i class="fa-solid fa-house text-[18px]"></i></div>
+                <span class="text-[10px] font-semibold leading-none">Beranda</span>
+            </a>
+            <a href="{{ route('student.p5') }}" class="flex flex-col items-center gap-1 py-2 rounded-xl {{ request()->routeIs('student.p5*') ? 'text-emerald-700' : 'text-gray-400' }}">
+                <div class="h-9 w-9 rounded-2xl flex items-center justify-center {{ request()->routeIs('student.p5*') ? 'bg-emerald-50 ring-1 ring-emerald-100' : '' }}"><i class="fa-solid fa-shapes text-[18px]"></i></div>
+                <span class="text-[10px] font-semibold leading-none">Projek P5</span>
+            </a>
+            <a href="{{ route('student.skl.download') }}" class="flex flex-col items-center gap-1 py-2 rounded-xl {{ request()->routeIs('student.skl*') ? 'text-emerald-700' : 'text-gray-400' }}">
+                <div class="h-9 w-9 rounded-2xl flex items-center justify-center {{ request()->routeIs('student.skl*') ? 'bg-emerald-50 ring-1 ring-emerald-100' : '' }}"><i class="fa-solid fa-certificate text-[18px]"></i></div>
+                <span class="text-[10px] font-semibold leading-none">SKL</span>
+            </a>
+            <button type="button" id="studentMoreBtn" class="flex flex-col items-center gap-1 py-2 rounded-xl text-gray-400" aria-haspopup="dialog" aria-controls="studentMoreSheet" aria-expanded="false">
+                <div class="h-9 w-9 rounded-2xl flex items-center justify-center"><i class="fa-solid fa-ellipsis text-[18px]"></i></div>
+                <span class="text-[10px] font-semibold leading-none">Lainnya</span>
+            </button>
+        </div>
+    </nav>
+    <div id="studentMoreSheet" class="md:hidden fixed inset-0 z-50 hidden">
+        <div id="studentMoreBackdrop" class="absolute inset-0 bg-slate-900/40"></div>
+        <div class="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white border-t border-gray-100 shadow-2xl p-5 pb-8 max-w-lg mx-auto" style="padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem);">
+            <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-gray-200"></div>
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-sm font-bold text-gray-800">Menu Siswa</p>
+                    <p class="text-[11px] text-gray-500">Akses cepat fitur siswa.</p>
+                </div>
+                <button type="button" id="studentMoreClose" class="h-9 w-9 rounded-xl bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="{{ route('student.portal') }}" class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3.5 text-sm font-medium text-gray-700"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><i class="fa-solid fa-graduation-cap"></i></span><span>Rapor</span></a>
+                <a href="{{ route('student.p5') }}" class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3.5 text-sm font-medium text-gray-700"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><i class="fa-solid fa-shapes"></i></span><span>Projek P5</span></a>
+                <a href="{{ route('student.skl.download') }}" class="flex items-center gap-3 rounded-2xl border border-gray-100 bg-gray-50/70 p-3.5 text-sm font-medium text-gray-700"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><i class="fa-solid fa-certificate"></i></span><span>SKL</span></a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center gap-3 rounded-2xl border border-red-100 bg-red-50/60 p-3.5 text-sm font-medium text-red-700"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-red-600"><i class="fa-solid fa-arrow-right-from-bracket"></i></span><span>Logout</span></button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function(){
+            const btn = document.getElementById('studentMoreBtn');
+            const sheet = document.getElementById('studentMoreSheet');
+            const close = document.getElementById('studentMoreClose');
+            const backdrop = document.getElementById('studentMoreBackdrop');
             if(!btn || !sheet) return;
             const open = () => { sheet.classList.remove('hidden'); btn.setAttribute('aria-expanded','true'); };
             const hide = () => { sheet.classList.add('hidden'); btn.setAttribute('aria-expanded','false'); };
