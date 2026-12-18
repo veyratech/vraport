@@ -164,21 +164,30 @@ class SubjectWebController extends Controller
         $validated = $request->validate([
             'teacher_id'       => 'required|integer',
             'subject_id'       => 'required|integer',
-            'class_id'         => 'required|integer',
+            'class_id'         => 'required', // integer id or "all"
             'academic_year_id' => 'nullable|integer',
         ]);
 
-        $class = ClassModel::withoutGlobalScopes()->whereNull('deleted_at')->find($validated['class_id']);
+        $isAllClasses = (string) $validated['class_id'] === 'all';
 
-        if (!$class) {
-            return redirect()->route('subjects.index', ['tab' => 'assignments'])
-                ->withErrors(['class_id' => 'Kelas yang dipilih tidak ditemukan.']);
+        $class = null;
+        if (!$isAllClasses) {
+            $class = ClassModel::withoutGlobalScopes()->whereNull('deleted_at')->find((int) $validated['class_id']);
+            if (!$class) {
+                return redirect()->route('subjects.index', ['tab' => 'assignments'])
+                    ->withErrors(['class_id' => 'Kelas yang dipilih tidak ditemukan.']);
+            }
         }
 
-        $schoolId = $this->resolveSchoolId($class);
+        $schoolId = $isAllClasses ? $this->resolveSchoolId(null) : $this->resolveSchoolId($class);
 
-        if (!$schoolId || (int) $class->school_id !== $schoolId) {
+        if (!$isAllClasses && (!$schoolId || (int) $class->school_id !== $schoolId)) {
             abort(403, 'Kelas yang dipilih bukan milik sekolah ini.');
+        }
+
+        if ($isAllClasses && !$schoolId) {
+            return redirect()->route('subjects.index', ['tab' => 'assignments'])
+                ->withErrors(['class_id' => 'Pilih konteks sekolah dulu sebelum menugaskan ke semua kelas.']);
         }
 
         $teacher = User::withoutGlobalScopes()->whereNull('deleted_at')->find($validated['teacher_id']);
@@ -222,10 +231,52 @@ class SubjectWebController extends Controller
                 ->withErrors(['academic_year_id' => 'Belum ada tahun pelajaran pada sekolah ini.']);
         }
 
+        if ($isAllClasses) {
+            $classes = ClassModel::withoutGlobalScopes()
+                ->whereNull('deleted_at')
+                ->where('school_id', $schoolId)
+                ->orderBy('grade_level')
+                ->orderBy('name')
+                ->get();
+
+            if ($classes->isEmpty()) {
+                return redirect()->route('subjects.index', ['tab' => 'assignments'])->with('error', 'Belum ada kelas pada sekolah ini.');
+            }
+
+            $created = 0;
+            $skipped = 0;
+            foreach ($classes as $c) {
+                $exists = TeacherSubjectClass::where('subject_id', $validated['subject_id'])
+                    ->where('class_id', $c->id)
+                    ->where('academic_year_id', $academicYearId)
+                    ->exists();
+                if ($exists) { $skipped++; continue; }
+
+                TeacherSubjectClass::create([
+                    'teacher_id'       => $validated['teacher_id'],
+                    'subject_id'       => $validated['subject_id'],
+                    'class_id'         => $c->id,
+                    'academic_year_id' => $academicYearId,
+                ]);
+                $created++;
+            }
+
+            ActivityLog::record(
+                'assign_teacher',
+                "Guru '{$teacher->name}' ditugaskan mengajar mapel '{$subject->name}' ke semua kelas ({$created} kelas baru, {$skipped} sudah ada).",
+                $schoolId
+            );
+
+            return redirect()->route('subjects.index', ['tab' => 'assignments'])->with(
+                'success',
+                "Penugasan semua kelas berhasil: {$teacher->name} mengampu {$subject->name} pada {$created} kelas." . ($skipped > 0 ? " {$skipped} kelas dilewati karena sudah ada penugasan." : '')
+            );
+        }
+
         // F14: Cek duplikat berdasarkan subjek+kelas+tahun — bukan per guru.
         // (Jika sudah ada, jawab "mapel sudah ditugaskan", biar 1 mapel/kels.)
         $exists = TeacherSubjectClass::where('subject_id', $validated['subject_id'])
-            ->where('class_id', $validated['class_id'])
+            ->where('class_id', $class->id)
             ->where('academic_year_id', $academicYearId)
             ->exists();
 
@@ -239,7 +290,7 @@ class SubjectWebController extends Controller
         TeacherSubjectClass::create([
             'teacher_id'       => $validated['teacher_id'],
             'subject_id'       => $validated['subject_id'],
-            'class_id'         => $validated['class_id'],
+            'class_id'         => $class->id,
             'academic_year_id' => $academicYearId,
         ]);
 

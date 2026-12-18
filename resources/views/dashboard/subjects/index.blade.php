@@ -662,12 +662,14 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Pilih Rombel / Kelas *</label>
                 <select name="class_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-primary">
                     <option value="">-- Pilih Kelas --</option>
+                    <option value="all">✅ Semua Kelas (guru mengajar di semua rombel)</option>
                     @foreach($classes as $c)
                         <option value="{{ $c->id }}">
                             {{ $c->name }} (Tingkat {{ $c->grade_level }})@if(auth()->user()->role === 'super_admin' && $c->school) - [{{ $c->school->name }}]@endif
                         </option>
                     @endforeach
                 </select>
+                <p class="mt-1.5 text-[11px] text-gray-500">Pilih "Semua Kelas" untuk guru yang mengampu mapel ini di seluruh kelas/tingkat.</p>
             </div>
 
             <div>
