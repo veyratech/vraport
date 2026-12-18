@@ -93,40 +93,39 @@
     @endif
 
     {{-- Hero Profile Banner --}}
-    <div class="bg-gradient-to-r from-blue-900 via-primary to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        {{-- Background decorative shapes --}}
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
-        <div class="absolute right-1/4 -top-10 w-48 h-48 bg-emerald-400/10 rounded-full blur-xl pointer-events-none"></div>
+    <div class="relative overflow-hidden rounded-[28px] border border-emerald-200/60 bg-gradient-to-br from-[#0a5a43] via-[#148a62] to-[#67d3a7] p-5 sm:p-8 text-white shadow-lg">
+        <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-10 bottom-0 h-36 w-36 rounded-full bg-emerald-200/10 blur-2xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="flex items-center gap-5">
-                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl sm:text-3xl font-black text-emerald-300 shadow-inner">
+        <div class="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+                <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl sm:text-3xl font-black text-emerald-100 shadow-inner shrink-0">
                     {{ strtoupper(substr($student->user->name, 0, 1)) }}
                 </div>
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-1">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-white/12 text-emerald-50 border border-white/20 ring-1 ring-white/10">
                             <i class="fa-solid fa-graduation-cap mr-1"></i> Peserta Didik Aktif
                         </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-blue-100">
-                            NIS: {{ $student->nis }} &bull; NISN: {{ $student->nisn }}
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-white/10 text-emerald-50/90">
+                            NIS: {{ $student->nis }} • NISN: {{ $student->nisn }}
                         </span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">{{ $student->user->name }}</h1>
-                    <p class="text-xs sm:text-sm text-blue-200 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <span><i class="fa-solid fa-school text-emerald-300 mr-1.5"></i>{{ $student->school->name ?? 'Lembaga Pendidikan' }}</span>
-                        <span><i class="fa-solid fa-users-rectangle text-emerald-300 mr-1.5"></i>Kelas: <strong>{{ $student->class->name ?? '-' }}</strong></span>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight break-words">{{ $student->user->name }}</h1>
+                    <p class="text-[12px] sm:text-sm text-emerald-50/85 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-school text-emerald-200"></i>{{ $student->school->name ?? 'Lembaga Pendidikan' }}</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-users-rectangle text-emerald-200"></i>Kelas: <strong>{{ $student->class->name ?? '-' }}</strong></span>
                         @if($student->class?->homeroomTeacher)
-                        <span><i class="fa-solid fa-user-tie text-emerald-300 mr-1.5"></i>Wali Kelas: {{ $student->class->homeroomTeacher->name }}</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-emerald-200"></i>Wali Kelas: {{ $student->class->homeroomTeacher->name }}</span>
                         @endif
                     </p>
                 </div>
             </div>
 
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-center min-w-[180px]">
-                <p class="text-[11px] text-blue-200 uppercase font-semibold tracking-wider">Tahun Pelajaran</p>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-left sm:text-center sm:min-w-[190px] shrink-0">
+                <p class="text-[10px] sm:text-[11px] text-emerald-100/80 uppercase font-semibold tracking-wider">Tahun Pelajaran</p>
                 <p class="text-lg font-bold text-white mt-0.5">{{ $activeAcademicYear->name ?? '-' }}</p>
-                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/30 text-blue-100 mt-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-white/10 text-emerald-50 mt-1 ring-1 ring-white/10">
                     Semester {{ $activeAcademicYear->semester ?? '-' }}
                 </span>
             </div>
@@ -208,16 +207,16 @@
     @endif
 
     {{-- Stats Cards --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
                 <p class="text-xs text-gray-400 font-medium uppercase tracking-wider">Rata-Rata Nilai</p>
-                <p class="text-2xl font-black text-primary mt-1">
+                <p class="text-2xl font-black text-emerald-700 mt-1">
                     {{ $averageScore !== null ? number_format($averageScore, 1) : '-' }}
                 </p>
                 <span class="text-[11px] text-gray-500">Skala 0 - 100</span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-primary flex items-center justify-center text-xl">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-chart-line"></i>
             </div>
         </div>
