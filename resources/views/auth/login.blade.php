@@ -473,6 +473,9 @@
             var splash = document.getElementById('vraport-splash');
             if (splash) {
                 var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var started = (window.performance && performance.now) ? performance.now() : Date.now();
+                var loaded = false;
+                var minVisibleMs = 2600; // ensures brand sequence is visible; not a fake loading timer
                 var hideSplash = function () {
                     if (!splash || splash.classList.contains('is-hiding')) return;
                     splash.classList.add('is-hiding');
@@ -481,11 +484,15 @@
                         if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
                     }, 700);
                 };
-                var onReady = function () {
+                var tryHide = function () {
+                    if (!loaded) return;
                     if (reduce) { hideSplash(); return; }
-                    // Transition out after real page initialization is complete.
-                    hideSplash();
+                    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+                    var wait = Math.max(0, minVisibleMs - (now - started));
+                    // Wait for real load first, then keep visible only until brand sequence is readable.
+                    setTimeout(hideSplash, wait);
                 };
+                var onReady = function () { loaded = true; tryHide(); };
                 if (document.readyState === 'complete') {
                     onReady();
                 } else {
