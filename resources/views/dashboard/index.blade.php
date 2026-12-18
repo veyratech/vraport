@@ -605,9 +605,9 @@
                             <tr>
                                 <td class="py-3 font-medium text-gray-800">{{ $score->student->user->name ?? '-' }}</td>
                                 <td class="py-3 text-gray-500">
-                                    <div>{{ $assessmentClass ?? '-' }}</div>
+                                    <div>{{ $studentClass ?? $assessmentClass ?? '-' }}</div>
                                     @if($classMismatch)
-                                        <div class="text-[10px] text-amber-600 mt-0.5">Kelas siswa: {{ $studentClass }}</div>
+                                        <div class="text-[10px] text-amber-600 mt-0.5" title="Data nilai ini tercatat pada asesmen kelas {{ $assessmentClass }}, tapi data siswa sekarang berada di kelas {{ $studentClass }}.">Nilai dari kelas: {{ $assessmentClass }}</div>
                                     @endif
                                 </td>
                                 <td class="py-3 text-gray-500">{{ $score->assessment->teacherSubjectClass->subject->name ?? '-' }}</td>
