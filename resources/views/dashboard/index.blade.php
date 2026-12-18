@@ -597,9 +597,19 @@
                         </thead>
                         <tbody class="divide-y divide-gray-50">
                             @forelse($recentScores as $score)
+                            @php
+                                $studentClass = $score->student->class->name ?? null;
+                                $assessmentClass = $score->assessment->teacherSubjectClass->class->name ?? null;
+                                $classMismatch = $studentClass && $assessmentClass && $studentClass !== $assessmentClass;
+                            @endphp
                             <tr>
                                 <td class="py-3 font-medium text-gray-800">{{ $score->student->user->name ?? '-' }}</td>
-                                <td class="py-3 text-gray-500">{{ $score->assessment->teacherSubjectClass->class->name ?? '-' }}</td>
+                                <td class="py-3 text-gray-500">
+                                    <div>{{ $assessmentClass ?? '-' }}</div>
+                                    @if($classMismatch)
+                                        <div class="text-[10px] text-amber-600 mt-0.5">Kelas siswa: {{ $studentClass }}</div>
+                                    @endif
+                                </td>
                                 <td class="py-3 text-gray-500">{{ $score->assessment->teacherSubjectClass->subject->name ?? '-' }}</td>
                                 <td class="py-3 text-center">
                                     <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-semibold">

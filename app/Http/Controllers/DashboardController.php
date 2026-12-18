@@ -96,6 +96,7 @@ class DashboardController extends Controller
         // Recent student score entries
         $recentScores = StudentScore::with([
             'student.user',
+            'student.class',
             'assessment.teacherSubjectClass.subject',
             'assessment.teacherSubjectClass.class',
         ])
