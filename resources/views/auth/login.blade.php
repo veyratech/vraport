@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="{{ asset('refrensi/logo-veyra-raport.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -90,116 +90,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Splash screen */
-        .v-splash {
-            position: fixed; inset: 0; z-index: 100;
-            display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(160deg, #063f38 0%, #075e50 42%, #0a7a67 100%);
-            color: #effffb;
-            padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-            transition: opacity .6s ease, visibility .6s ease;
-            overflow: hidden;
-        }
-        .v-splash.is-hiding { opacity: 0; visibility: hidden; pointer-events: none; }
-        .v-splash-bg {
-            position: absolute; inset: 0; pointer-events: none;
-            background:
-                radial-gradient(ellipse 60% 50% at 30% 25%, rgba(22,198,163,.18), transparent 60%),
-                radial-gradient(ellipse 45% 40% at 75% 70%, rgba(127,220,183,.12), transparent 60%),
-                linear-gradient(180deg, rgba(255,255,255,.03), transparent 35%);
-            animation: vSplashBg .6s ease-out both;
-        }
-        .v-splash-wave {
-            position: absolute; width: 140vmax; height: 140vmax; border-radius: 45%;
-            filter: blur(2px); opacity: 0;
-        }
-        .v-splash-wave-a {
-            top: -35%; left: -20%;
-            background: radial-gradient(circle at 35% 35%, rgba(22,198,163,.28), rgba(7,94,80,0) 68%);
-            animation: vWaveDrift 8s ease-in-out 0.5s infinite alternate, vFadeIn 1s ease-out .5s both;
-        }
-        .v-splash-wave-b {
-            bottom: -45%; right: -25%;
-            background: radial-gradient(circle at 65% 65%, rgba(127,255,212,.16), rgba(6,63,56,0) 70%);
-            animation: vWaveDriftB 9s ease-in-out 0.7s infinite alternate, vFadeIn 1s ease-out .7s both;
-        }
-        .v-splash-glow {
-            position: absolute; width: min(420px, 70vw); height: min(420px, 70vw);
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(127,255,212,.20) 0%, rgba(22,198,163,.08) 35%, transparent 72%);
-            filter: blur(10px);
-            animation: vGlow 2.8s ease-in-out 1s both;
-        }
-        .v-splash-content {
-            position: relative; z-index: 2;
-            display: flex; flex-direction: column; align-items: center; text-align: center;
-            width: min(420px, 100%);
-        }
-        .v-splash-logo-wrap {
-            position: relative;
-            width: clamp(132px, 34vw, 188px); height: clamp(132px, 34vw, 188px);
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 44px;
-            animation: vLogoIn 1s cubic-bezier(.16,.84,.44,1) 1s both;
-        }
-        .v-splash-logo-wrap::before {
-            content: ''; position: absolute; inset: -18%;
-            border-radius: 40px;
-            background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,0));
-            border: 1px solid rgba(255,255,255,.10);
-            box-shadow: 0 20px 60px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.18);
-            backdrop-filter: blur(2px);
-        }
-        .v-splash-logo {
-            position: relative; width: 78%; height: 78%; object-fit: contain;
-            filter: drop-shadow(0 10px 28px rgba(0,0,0,.22));
-        }
-        .v-splash-brand {
-            font-size: clamp(28px, 6.5vw, 40px); font-weight: 800; letter-spacing: .02em;
-            line-height: 1.1; margin: 0;
-            color: #effffb;
-            animation: vTextIn .8s ease-out 2s both;
-        }
-        .v-splash-brand span { color: #7fe6c6; }
-        .v-splash-tagline {
-            margin-top: 16px;
-            font-size: clamp(13px, 3.2vw, 15px); line-height: 1.8;
-            color: rgba(239,255,251,.78); font-weight: 500;
-            max-width: 320px;
-            animation: vTextIn .8s ease-out 2.25s both;
-        }
-        .v-splash-loader {
-            margin-top: 40px;
-            width: 120px; height: 3px; border-radius: 999px;
-            background: rgba(255,255,255,.12); overflow: hidden;
-            position: relative;
-            animation: vFadeIn .5s ease-out 2.8s both;
-        }
-        .v-splash-loader::after {
-            content: ''; position: absolute; inset: 0;
-            width: 45%; border-radius: 999px;
-            background: linear-gradient(90deg, transparent, #7fe6c6, transparent);
-            animation: vLoader 1.2s ease-in-out 2.8s infinite;
-        }
-        .v-splash-powered {
-            position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 0; right: 0;
-            text-align: center;
-            font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-            color: rgba(239,255,251,.48);
-            animation: vFadeIn .8s ease-out 2.4s both;
-        }
-        @keyframes vSplashBg { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes vFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes vTextIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes vLogoIn {
-            from { opacity: 0; transform: scale(.84) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        @keyframes vWaveDrift { from { transform: translate(0,0) rotate(0deg); } to { transform: translate(4%, 3%) rotate(8deg); } }
-        @keyframes vWaveDriftB { from { transform: translate(0,0) rotate(0deg); } to { transform: translate(-4%, -2%) rotate(-6deg); } }
-        @keyframes vGlow { 0% { opacity: 0; transform: scale(.9); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1.04); } }
-        @keyframes vLoader { from { transform: translateX(-140%); } to { transform: translateX(320%); } }
-
         @media (prefers-reduced-motion: reduce) {
             .fade-up, .fade-up-delay { animation: none !important; }
             .btn-primary, .btn-sso, .input-shell { transition: none !important; }
@@ -209,22 +99,81 @@
     </style>
 </head>
 <body class="min-h-screen antialiased">
-    {{-- VEYRA RAPORT Splash Screen --}}
-    <div id="vraport-splash" class="v-splash" aria-label="Memuat VEYRA RAPORT" role="status" aria-busy="true">
-        <div class="v-splash-bg" aria-hidden="true">
-            <div class="v-splash-wave v-splash-wave-a"></div>
-            <div class="v-splash-wave v-splash-wave-b"></div>
+        {{-- VEYRA RAPORT Splash Screen (from prepared reference) --}}
+    <style id="vraport-splash-style">
+    #vraport-splash{--deep:#063F38;--teal:#075E50;--emerald:#079B82;--glow:#16C6A3;--mist:#EFFFFB;--out:cubic-bezier(.22,1,.36,1);--io:cubic-bezier(.65,0,.35,1);--in:cubic-bezier(.55,0,1,.45);--font:'Sora','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;position:fixed;inset:0;height:100dvh;overflow:hidden;z-index:100;background:radial-gradient(120% 90% at 50% 42%,var(--teal) 0%,var(--deep) 62%,#042B26 100%);animation:vsFade .6s var(--out) both;color:var(--mist);font-family:var(--font)}
+    #vraport-splash.out{animation:vsGone .6s var(--in) forwards;pointer-events:none}
+    @keyframes vsFade{from{opacity:0}to{opacity:1}}
+    @keyframes vsGone{to{opacity:0;visibility:hidden}}
+    #vraport-splash .layer{position:absolute;inset:0;pointer-events:none}
+    #vraport-splash .ruled{opacity:0;background:repeating-linear-gradient(to bottom,transparent 0 35px,rgba(239,255,251,.07) 35px 36px);-webkit-mask-image:radial-gradient(70% 55% at 50% 48%,#000 20%,transparent 100%);mask-image:radial-gradient(70% 55% at 50% 48%,#000 20%,transparent 100%);animation:vsFade 1.4s var(--out) .4s forwards,vsRuledMove 30s linear infinite}
+    @keyframes vsRuledMove{to{transform:translate3d(0,36px,0)}}
+    #vraport-splash .vig{background:radial-gradient(100% 80% at 50% 50%,transparent 45%,rgba(2,24,21,.65) 100%)}
+    #vraport-splash .wave{position:absolute;width:140vmax;height:60vmax;left:50%;top:50%;border-radius:50%;filter:blur(70px);opacity:0;will-change:transform,opacity}
+    #vraport-splash .w1{background:radial-gradient(closest-side,var(--emerald),transparent);margin:-10vmax 0 0 -90vmax;animation:vsW1 1.4s var(--out) .3s forwards,vsD1 14s var(--io) 1.7s infinite alternate}
+    #vraport-splash .w2{background:radial-gradient(closest-side,var(--glow),transparent);margin:6vmax 0 0 -50vmax;animation:vsW2 1.6s var(--out) .5s forwards,vsD2 18s var(--io) 2s infinite alternate}
+    @keyframes vsW1{from{opacity:0;transform:translate3d(-40vw,0,0) rotate(-12deg)}to{opacity:.36;transform:rotate(-12deg)}}
+    @keyframes vsW2{from{opacity:0;transform:translate3d(40vw,0,0) rotate(10deg)}to{opacity:.2;transform:rotate(10deg)}}
+    @keyframes vsD1{from{transform:translate3d(-4vw,-2vh,0) rotate(-12deg)}to{transform:translate3d(5vw,3vh,0) rotate(-8deg)}}
+    @keyframes vsD2{from{transform:translate3d(5vw,2vh,0) rotate(10deg)}to{transform:translate3d(-5vw,-3vh,0) rotate(14deg)}}
+    #vraport-splash .dust i{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:var(--mist);opacity:0;animation:vsRise var(--d) linear var(--t) infinite;will-change:transform,opacity}
+    @keyframes vsRise{0%{opacity:0}15%,85%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--x),-105dvh,0)}}
+    #vraport-splash .stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom)}
+    #vraport-splash .core{display:flex;flex-direction:column;align-items:center;transition:transform .6s var(--in)}
+    #vraport-splash.out .core{transform:translate3d(0,-14px,0) scale(1.04)}
+    #vraport-splash .mark{position:relative;width:clamp(190px,58vw,280px);aspect-ratio:640/469}
+    #vraport-splash .orb{position:absolute;left:-58%;top:-30%;width:216%;height:160%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(22,198,163,.42),rgba(22,198,163,.14) 55%,transparent);animation:vsOrb 1.4s var(--io) 1.2s forwards,vsBreathe 5s var(--io) 3.8s infinite alternate;will-change:transform,opacity}
+    @keyframes vsOrb{to{opacity:1}}
+    @keyframes vsBreathe{from{opacity:1;transform:scale(1)}to{opacity:.88;transform:scale(1.04)}}
+    #vraport-splash .outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(22,198,163,.9))}
+    #vraport-splash .outline path{fill:rgba(22,198,163,0);stroke:var(--mist);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--L,2000);stroke-dashoffset:var(--L,2000);animation:vsDraw 1.1s var(--io) calc(.6s + var(--k,0)*70ms) forwards,vsFillIn 1s var(--out) 2.2s forwards}
+    @keyframes vsDraw{to{stroke-dashoffset:0}}
+    @keyframes vsFillIn{to{fill:rgba(22,198,163,.16)}}
+    #vraport-splash .logo{position:absolute;inset:0;opacity:0;will-change:opacity;animation:vsLogo 1.2s var(--io) 2.15s forwards}
+    @keyframes vsLogo{to{opacity:1}}
+    #vraport-splash .logo img{width:100%;height:100%;object-fit:contain;display:block}
+    #vraport-splash .sweep{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    #vraport-splash .sweep::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:translate3d(-160%,0,0) skewX(-14deg);opacity:0;animation:vsSw 1.1s var(--io) 3.5s forwards}
+    @keyframes vsSw{0%{opacity:0;transform:translate3d(-160%,0,0) skewX(-14deg)}20%{opacity:1}100%{opacity:0;transform:translate3d(450%,0,0) skewX(-14deg)}}
+    #vraport-splash .brand{margin-top:clamp(52px,9dvh,68px);font-weight:700;font-size:clamp(22px,6.4vw,30px);letter-spacing:.2em;display:flex;white-space:nowrap}
+    #vraport-splash .brand .m{display:inline-block;overflow:hidden;padding:.12em 0 .18em;margin:-.12em 0 -.18em}
+    #vraport-splash .brand .m span{display:inline-block;transform:translate3d(0,115%,0);animation:vsUp .9s var(--out) calc(3.1s + var(--i)*45ms) forwards}
+    @keyframes vsUp{to{transform:none}}
+    #vraport-splash .rule{width:clamp(80px,26vw,120px);height:2px;margin-top:14px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--glow),transparent);transform:scaleX(0);animation:vsRl 1s var(--out) 3.6s forwards}
+    @keyframes vsRl{to{transform:scaleX(1)}}
+    #vraport-splash .tag{margin-top:14px;font-weight:300;font-size:clamp(12px,3.5vw,14.5px);line-height:1.7;text-align:center;max-width:30ch;color:rgba(239,255,251,.85)}
+    #vraport-splash .tag span{display:inline-block;opacity:0;transform:translate3d(0,8px,0);margin:0 .13em;animation:vsWd .8s var(--out) calc(3.6s + var(--i)*70ms) forwards}
+    @keyframes vsWd{to{opacity:1;transform:none}}
+    #vraport-splash .foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;align-items:center;gap:16px}
+    #vraport-splash .bars{display:flex;align-items:flex-end;gap:4px;height:16px;opacity:0;animation:vsFade .6s var(--out) 4.3s forwards}
+    #vraport-splash .bars i{width:4px;height:100%;border-radius:2px;background:var(--glow);transform-origin:50% 100%;animation:vsBar 1.1s var(--io) infinite alternate;animation-delay:calc(var(--n)*140ms)}
+    @keyframes vsBar{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+    #vraport-splash .pow{font-size:11px;letter-spacing:.22em;color:rgba(239,255,251,.7);opacity:0;animation:vsFade 1s var(--out) 4.4s forwards} #vraport-splash .pow b{font-weight:600;color:var(--mist)}
+    @media (prefers-reduced-motion:reduce){
+      #vraport-splash .wave,#vraport-splash .dust,#vraport-splash .ruled,#vraport-splash .sweep,#vraport-splash .outline{display:none}
+      #vraport-splash .orb{animation:vsFade .8s ease .2s forwards;transform:none;opacity:0}
+      #vraport-splash .logo{animation:vsFade .8s ease .3s forwards;transform:none}
+      #vraport-splash .brand .m span,#vraport-splash .tag span{transform:none;opacity:0;animation:vsFade .8s ease .5s forwards}
+      #vraport-splash .rule{transform:none;animation:vsFade .8s ease .5s forwards;opacity:0}
+      #vraport-splash .bars i{animation:none} #vraport-splash.out .core{transform:none}
+    }
+    </style>
+    <div id="vraport-splash" role="status" aria-label="VEYRA RAPORT sedang dimuat" aria-busy="true">
+      <div class="layer"><div class="wave w1"></div><div class="wave w2"></div></div>
+      <div class="layer ruled"></div><div class="layer vig"></div><div class="layer dust" id="vs-dust"></div>
+      <div class="stage"><div class="core">
+        <div class="mark">
+          <div class="orb"></div>
+          <svg class="outline" viewBox="0 0 640 469" aria-hidden="true"><path d="M582 266 570 266 569 265 538 266 504 271 467 282 433 298 405 316 376 339 283 432 253 458 270 463 292 467 325 468 346 464 363 457 382 444 400 426 449 365 493 321 534 291 560 276Z"/><path d="M550 35 408 34 407 33 374 33 287 248 287 251 303 281 324 328 340 359 365 334 393 312 425 292 451 279 492 264 512 259 541 254 583 252 584 251 619 106 607 99 593 95 571 94 557 96 555 94 555 86 551 59Z"/><path d="M311 230 318 224 426 224 429 225 433 229 434 238 427 245 317 245 312 241 310 237Z"/><path d="M334 182 336 177 339 174 344 172 449 172 454 174 457 177 459 184 457 189 454 192 449 194 344 194 339 192 336 189Z"/><path d="M568 156 574 163 574 170 572 174 533 224 529 226 520 225 512 214 497 184 498 176 503 171 513 172 516 175 526 195 550 163 559 155Z"/><path d="M357 131 365 123 473 123 480 128 481 137 474 144 364 144 359 140 357 136Z"/><path d="M383 80 389 75 499 75 505 80 506 89 502 94 498 96 390 96 384 92 382 88Z"/><path d="M0 46 19 69 40 100 65 142 92 192 166 338 202 400 220 426 242 451 248 450 264 438 335 366 294 288 245 204 210 152 177 110 141 73 112 51 87 38 75 34 59 31 40 31 29 33 12 39Z"/><path d="M361 12 352 24 345 38 332 74 317 127 294 221 340 87 358 43 364 32 369 26 375 24 404 23 405 22 464 22 465 23 552 25 558 28 558 36 562 61 562 87 575 83 589 84 610 91 629 101 625 122 603 202 593 246 605 214 627 146 634 119 639 92 639 78 631 64 619 48 603 32 580 16 565 9 546 6 495 1 477 1 476 0 429 0 389 4Z"/></svg>
+          <div class="logo"><img src="{{ asset('refrensi/logo-veyra-raport.png') }}" alt="Logo VEYRA RAPORT" width="640" height="469" decoding="async" fetchpriority="high"></div>
+          <div class="sweep"></div>
         </div>
-        <div class="v-splash-glow" aria-hidden="true"></div>
-        <div class="v-splash-content">
-            <div class="v-splash-logo-wrap">
-                <img src="{{ asset('refrensi/logo-veyra-raport.png') }}" alt="Logo VEYRA RAPORT" class="v-splash-logo" width="160" height="160" fetchpriority="high" decoding="async">
-            </div>
-            <p class="v-splash-brand">VEYRA <span>RAPORT</span></p>
-            <p class="v-splash-tagline">Digitalisasi Raport, Untuk Pendidikan Lebih Baik.</p>
-            <div class="v-splash-loader" aria-hidden="true"></div>
-        </div>
-        <p class="v-splash-powered">Powered by VEYRA EDUCATE</p>
+        <div class="brand" id="vs-brand" aria-label="VEYRA RAPORT"></div>
+        <div class="rule"></div>
+        <p class="tag" id="vs-tag" aria-label="Digitalisasi Raport, Untuk Pendidikan Lebih Baik."></p>
+      </div></div>
+      <div class="foot"><div class="bars" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i></div>
+      <div class="pow">Powered by <b>VEYRA EDUCATE</b></div></div>
     </div>
 
     <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8" style="background: radial-gradient(ellipse at top left, var(--bg-accent), var(--bg) 55%);">
@@ -470,37 +419,48 @@
     </div>
     <script>
         (function () {
-            var splash = document.getElementById('vraport-splash');
-            if (splash) {
-                var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                var started = (window.performance && performance.now) ? performance.now() : Date.now();
-                var loaded = false;
-                var minVisibleMs = 4200; // ensures brand sequence is visible; not a fake loading timer
-                var hideSplash = function () {
-                    if (!splash || splash.classList.contains('is-hiding')) return;
-                    splash.classList.add('is-hiding');
-                    splash.setAttribute('aria-busy', 'false');
-                    setTimeout(function () {
-                        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-                    }, 700);
-                };
-                var tryHide = function () {
-                    if (!loaded) return;
-                    if (reduce) { hideSplash(); return; }
-                    var now = (window.performance && performance.now) ? performance.now() : Date.now();
-                    var wait = Math.max(0, minVisibleMs - (now - started));
-                    // Wait for real load first, then keep visible only until brand sequence is readable.
-                    setTimeout(hideSplash, wait);
-                };
-                var onReady = function () { loaded = true; tryHide(); };
-                if (document.readyState === 'complete') {
-                    onReady();
-                } else {
-                    window.addEventListener('load', onReady, { once: true });
-                    // Safety fallback only if load event never fires.
-                    setTimeout(onReady, 4000);
+            // Splash screen (prepared reference)
+            (function(){
+                var splash = document.getElementById('vraport-splash');
+                if(!splash) return;
+                var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var introDone=false, appReady=false, exited=false;
+                var brand = document.getElementById('vs-brand');
+                var tag = document.getElementById('vs-tag');
+                if (brand) {
+                    'VEYRA RAPORT'.split('').forEach(function(c,i){var m=document.createElement('span'),sp=document.createElement('span');m.className='m';m.setAttribute('aria-hidden','true');sp.style.setProperty('--i',i);sp.textContent=c===' '?'\u00A0':c;m.appendChild(sp);brand.appendChild(m);});
                 }
-            }
+                if (tag) {
+                    'Digitalisasi Raport, Untuk Pendidikan Lebih Baik.'.split(' ').forEach(function(w,i){var sp=document.createElement('span');sp.style.setProperty('--i',i);sp.textContent=w;sp.setAttribute('aria-hidden','true');tag.appendChild(sp);});
+                }
+                var paths = [].slice.call(splash.querySelectorAll('.outline path')).map(function(p){var b=p.getBBox();return {p:p,a:b.width*b.height};}).sort(function(x,y){return y.a-x.a;});
+                paths.forEach(function(o,k){try{o.p.style.setProperty('--L',Math.ceil(o.p.getTotalLength())+2);o.p.style.setProperty('--k',k);}catch(e){}});
+                var n = window.innerWidth < 600 ? 10 : 16;
+                var dust = document.getElementById('vs-dust');
+                if (dust) {
+                    for (var i=0;i<n;i++){var p=document.createElement('i');p.style.cssText='left:'+Math.random()*100+'%;--s:'+(1.5+Math.random()*2.5)+'px;--o:'+(.2+Math.random()*.4)+';--d:'+(9+Math.random()*9)+'s;--t:'+(.6+Math.random()*6)+'s;--x:'+((Math.random()-.5)*60)+'px';dust.appendChild(p);}
+                }
+                function tryExit(){
+                    if(exited||!introDone||!appReady) return;
+                    exited=true;
+                    splash.classList.add('out');
+                    splash.setAttribute('aria-busy','false');
+                    setTimeout(function(){ if(splash && splash.parentNode) splash.parentNode.removeChild(splash); }, reduced?50:650);
+                }
+                var last = tag ? tag.lastChild : null;
+                if (last && last.addEventListener) {
+                    last.addEventListener('animationend', function(){ introDone=true; tryExit(); });
+                } else {
+                    setTimeout(function(){ introDone=true; tryExit(); }, 4500);
+                }
+                if (reduced) setTimeout(function(){ introDone=true; tryExit(); }, 1200);
+                window.veyraSplashReady = function(){ appReady=true; tryExit(); };
+                // Real app initialization trigger.
+                if (document.readyState === 'complete') { window.veyraSplashReady(); }
+                else { window.addEventListener('load', window.veyraSplashReady, { once: true }); }
+                // Safety fallback only if load event never fires.
+                setTimeout(window.veyraSplashReady, 5000);
+            })();
 
             const root = document.documentElement;
             const toggle = document.getElementById('themeToggle');
