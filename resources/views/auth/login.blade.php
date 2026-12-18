@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id" class="light">
 <head>
     <meta charset="UTF-8">
@@ -125,8 +125,8 @@
     #vraport-splash .orb{position:absolute;left:-58%;top:-30%;width:216%;height:160%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(22,198,163,.42),rgba(22,198,163,.14) 55%,transparent);animation:vsOrb 1.4s var(--io) 1.2s forwards,vsBreathe 5s var(--io) 3.8s infinite alternate;will-change:transform,opacity}
     @keyframes vsOrb{to{opacity:1}}
     @keyframes vsBreathe{from{opacity:1;transform:scale(1)}to{opacity:.88;transform:scale(1.04)}}
-    #vraport-splash .outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(22,198,163,.9))}
-    #vraport-splash .outline path{fill:rgba(22,198,163,0);stroke:var(--mist);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--L,2000);stroke-dashoffset:var(--L,2000);animation:vsDraw 1.1s var(--io) calc(.6s + var(--k,0)*70ms) forwards,vsFillIn 1s var(--out) 2.2s forwards}
+    #vraport-splash .outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px rgba(22,198,163,.75)) drop-shadow(0 0 22px rgba(22,198,163,.25))}
+    #vraport-splash .outline path{fill:rgba(22,198,163,0);stroke:#7fead0;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--L,2000);stroke-dashoffset:var(--L,2000);animation:vsDraw 1.1s var(--io) calc(.6s + var(--k,0)*70ms) forwards,vsFillIn 1s var(--out) 2.2s forwards}
     @keyframes vsDraw{to{stroke-dashoffset:0}}
     @keyframes vsFillIn{to{fill:rgba(22,198,163,.16)}}
     #vraport-splash .logo{position:absolute;inset:0;opacity:0;will-change:opacity;animation:vsLogo 1.2s var(--io) 2.15s forwards}
@@ -164,6 +164,7 @@
       <div class="stage"><div class="core">
         <div class="mark">
           <div class="orb"></div>
+          <svg class="outline" viewBox="0 0 640 469" aria-hidden="true"><path d="M582 266 570 266 569 265 538 266 504 271 467 282 433 298 405 316 376 339 283 432 253 458 270 463 292 467 325 468 346 464 363 457 382 444 400 426 449 365 493 321 534 291 560 276Z"/><path d="M550 35 408 34 407 33 374 33 287 248 287 251 303 281 324 328 340 359 365 334 393 312 425 292 451 279 492 264 512 259 541 254 583 252 584 251 619 106 607 99 593 95 571 94 557 96 555 94 555 86 551 59Z"/><path d="M311 230 318 224 426 224 429 225 433 229 434 238 427 245 317 245 312 241 310 237Z"/><path d="M334 182 336 177 339 174 344 172 449 172 454 174 457 177 459 184 457 189 454 192 449 194 344 194 339 192 336 189Z"/><path d="M568 156 574 163 574 170 572 174 533 224 529 226 520 225 512 214 497 184 498 176 503 171 513 172 516 175 526 195 550 163 559 155Z"/><path d="M357 131 365 123 473 123 480 128 481 137 474 144 364 144 359 140 357 136Z"/><path d="M383 80 389 75 499 75 505 80 506 89 502 94 498 96 390 96 384 92 382 88Z"/><path d="M0 46 19 69 40 100 65 142 92 192 166 338 202 400 220 426 242 451 248 450 264 438 335 366 294 288 245 204 210 152 177 110 141 73 112 51 87 38 75 34 59 31 40 31 29 33 12 39Z"/><path d="M361 12 352 24 345 38 332 74 317 127 294 221 340 87 358 43 364 32 369 26 375 24 404 23 405 22 464 22 465 23 552 25 558 28 558 36 562 61 562 87 575 83 589 84 610 91 629 101 625 122 603 202 593 246 605 214 627 146 634 119 639 92 639 78 631 64 619 48 603 32 580 16 565 9 546 6 495 1 477 1 476 0 429 0 389 4Z"/></svg>
 
           <div class="logo"><img src="{{ asset('refrensi/logo-veyra-raport.png') }}" alt="Logo VEYRA RAPORT" width="640" height="469" decoding="async" fetchpriority="high"></div>
           <div class="sweep"></div>
