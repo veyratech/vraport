@@ -360,7 +360,7 @@ class StudentWebController extends Controller
         $allClasses = ClassModel::where('school_id', $schoolId)->get();
         $defaultClass = $request->default_class_id
             ? $allClasses->firstWhere('id', $request->default_class_id)
-            : $allClasses->first();
+            : null;
 
         $imported = 0;
         $skipped = 0;
@@ -388,8 +388,17 @@ class StudentWebController extends Controller
 
                 $classId = null;
                 if (!empty($data['kelas'])) {
-                    $matchedClass = $allClasses->first(function ($c) use ($data) {
-                        return strcasecmp($c->name, $data['kelas']) === 0;
+                    $kelasRaw = trim((string) $data['kelas']);
+                    $normalize = function ($v) {
+                        $v = strtolower(trim((string) $v));
+                        $v = str_replace(['–', '—'], '-', $v);
+                        $v = preg_replace('/\s+/', ' ', $v);
+                        return $v;
+                    };
+                    $kelasNorm = $normalize($kelasRaw);
+                    $matchedClass = $allClasses->first(function ($c) use ($kelasRaw, $kelasNorm, $normalize) {
+                        if (strcasecmp($c->name, $kelasRaw) === 0) return true;
+                        return $normalize($c->name) === $kelasNorm;
                     });
                     if ($matchedClass) {
                         $classId = $matchedClass->id;
@@ -488,7 +497,7 @@ class StudentWebController extends Controller
 
         return redirect()->route('students.index')->with(
             'success',
-            "Proses import selesai! Berhasil menambahkan {$imported} siswa baru. ({$skipped} baris dilewati karena duplikat atau tidak lengkap)."
+            "Proses import selesai! Berhasil menambahkan {$imported} siswa baru. ({$skipped} baris dilewati karena duplikat, data tidak lengkap, atau kelas tidak cocok.)"
         );
     }
 
