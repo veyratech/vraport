@@ -102,7 +102,7 @@
                 @endif
                 <a href="{{ route('students.template') }}"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold shadow-xs transition"
-                    title="Unduh template CSV untuk import data siswa">
+                    title="Unduh template Excel untuk import data siswa">
                     <i class="fa-solid fa-download text-[11px]"></i>
                     <span>Template</span>
                 </a>
@@ -514,7 +514,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-gray-800 text-base">Import Data Siswa Massal</h3>
-                    <p class="text-xs text-gray-400">Unggah ratusan data peserta didik via file CSV</p>
+                    <p class="text-xs text-gray-400">Unggah ratusan data peserta didik via file Excel/CSV</p>
                 </div>
             </div>
             <button onclick="closeImportModal()" class="text-gray-400 hover:text-gray-600 text-lg">
@@ -529,7 +529,7 @@
                         <i class="fa-solid fa-circle-info text-blue-500"></i> Panduan Format File:
                     </p>
                     <ul class="text-[11px] text-slate-600 space-y-1 list-disc list-inside">
-                        <li>Gunakan file format <b>.CSV</b> (kompatibel Excel koma/titik-koma).</li>
+                        <li>Gunakan file format <b>.XLSX</b> atau <b>.CSV</b>.</li>
                         <li>Header: <code>nama, nis, nisn, gender, birth_date, email, kelas</code></li>
                         <li>Gender diisi <code>L</code> (Laki-laki) atau <code>P</code> (Perempuan).</li>
                         <li>Email dapat dikosongkan (otomatis digenerate sistem).</li>
@@ -539,7 +539,7 @@
             <div class="mt-3 pt-3 border-t border-slate-200">
                 <a href="{{ route('students.template') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-100/70 hover:bg-emerald-200/70 px-3 py-1.5 rounded-lg transition">
                     <i class="fa-solid fa-download"></i>
-                    <span>Unduh Contoh Template CSV (.csv)</span>
+                    <span>Unduh Contoh Template Excel (.xlsx)</span>
                 </a>
             </div>
         </div>
@@ -561,8 +561,8 @@
             @endif
 
             <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Pilih File CSV *</label>
-                <input type="file" name="file" accept=".csv,text/csv,text/plain" required
+                <label class="block text-xs font-medium text-gray-700 mb-1">Pilih File Excel/CSV *</label>
+                <input type="file" name="file" accept=".xlsx,.xls,.csv,.txt" required
                     class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-gray-300 rounded-lg p-2 bg-white cursor-pointer">
                 <span class="text-[10px] text-gray-400 mt-1 block">Maksimum ukuran file: 5 MB</span>
             </div>
@@ -570,12 +570,12 @@
             <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">Kelas Default (Opsional)</label>
                 <select name="default_class_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white outline-none focus:ring-2 focus:ring-primary">
-                    <option value="">-- Gunakan Kelas Dari Kolom CSV / Otomatis --</option>
+                    <option value="">-- Gunakan Kelas Dari Kolom File / Otomatis --</option>
                     @foreach($classes as $c)
                         <option value="{{ $c->id }}">{{ $c->name }} (Kelas {{ $c->grade_level }}){{ auth()->user()->role === 'super_admin' && $c->school ? ' - ' . $c->school->name : '' }}</option>
                     @endforeach
                 </select>
-                <span class="text-[10px] text-gray-400 mt-1 block">Jika kolom 'kelas' di CSV kosong atau tidak cocok, siswa dimasukkan ke kelas ini.</span>
+                <span class="text-[10px] text-gray-400 mt-1 block">Jika kolom 'kelas' di file kosong atau tidak cocok, siswa dimasukkan ke kelas ini.</span>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">

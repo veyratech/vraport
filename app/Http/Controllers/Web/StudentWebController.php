@@ -276,50 +276,81 @@ class StudentWebController extends Controller
 
     public function downloadTemplate()
     {
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="template_import_siswa.csv"',
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Template Siswa');
+        $headers = ['nama', 'nis', 'nisn', 'gender', 'birth_date', 'email', 'kelas'];
+        $rows = [
+            ['Ahmad Fauzi', '1001', '0081234567', 'L', '2008-03-15', 'ahmad.fauzi@siswa.id', 'X RPL-1'],
+            ['Siti Nurhaliza', '1002', '0081234568', 'P', '2008-07-22', 'siti.nurhaliza@siswa.id', 'X RPL-1'],
+            ['Budi Santoso', '1003', '0081234569', 'L', '2008-11-05', '', 'X RPL-1'],
         ];
+        $col = 'A';
+        foreach ($headers as $h) {
+            $sheet->setCellValue($col . '1', $h);
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+            $col++;
+        }
+        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
+        $rowNum = 2;
+        foreach ($rows as $row) {
+            $col = 'A';
+            foreach ($row as $value) {
+                $sheet->setCellValue($col . $rowNum, $value);
+                $col++;
+            }
+            $rowNum++;
+        }
 
-        $callback = function () {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-
-            fputcsv($handle, ['nama', 'nis', 'nisn', 'gender', 'birth_date', 'email', 'kelas']);
-            fputcsv($handle, ['Ahmad Fauzi', '1001', '0081234567', 'L', '2008-03-15', 'ahmad.fauzi@siswa.id', 'X RPL-1']);
-            fputcsv($handle, ['Siti Nurhaliza', '1002', '0081234568', 'P', '2008-07-22', 'siti.nurhaliza@siswa.id', 'X RPL-1']);
-            fputcsv($handle, ['Budi Santoso', '1003', '0081234569', 'L', '2008-11-05', '', 'X RPL-1']);
-
-            fclose($handle);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 'template_import_siswa.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     public function import(Request $request)
     {
         $request->validate([
-            'file'             => 'required|file|mimes:csv,txt|max:5120',
+            'file'             => 'required|file|mimes:csv,txt,xlsx,xls|max:5120',
             'default_class_id' => 'nullable|exists:classes,id',
         ]);
 
         $file = $request->file('file');
-        $filePath = $file->getRealPath();
+        $extension = strtolower((string) $file->getClientOriginalExtension());
+        $header = [];
+        $rows = [];
 
-        $content = file_get_contents($filePath);
-        $bom = pack('H*','EFBBBF');
-        $content = preg_replace("/^$bom/", '', $content);
-
-        $lines = preg_split('/\r\n|\r|\n/', trim($content));
-        if (empty($lines)) {
-            return redirect()->route('students.index')->with('error', 'File CSV kosong atau tidak valid.');
+        if (in_array($extension, ['xlsx', 'xls'], true)) {
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($file->getRealPath());
+            $sheet = $spreadsheet->getActiveSheet();
+            $allRows = $sheet->toArray(null, true, true, true);
+            if (empty($allRows)) {
+                return redirect()->route('students.index')->with('error', 'File Excel kosong atau tidak valid.');
+            }
+            $first = array_shift($allRows);
+            $header = array_map(fn($h) => strtolower(trim((string) $h)), array_values($first));
+            foreach ($allRows as $r) {
+                $rows[] = array_values($r);
+            }
+        } else {
+            $content = file_get_contents($file->getRealPath());
+            $bom = pack('H*','EFBBBF');
+            $content = preg_replace("/^$bom/", '', $content);
+            $lines = preg_split('/\r\n|\r|\n/', trim($content));
+            if (empty($lines)) {
+                return redirect()->route('students.index')->with('error', 'File CSV kosong atau tidak valid.');
+            }
+            $firstLine = $lines[0];
+            $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
+            $header = str_getcsv(array_shift($lines), $delimiter);
+            $header = array_map(fn($h) => strtolower(trim((string) $h)), $header);
+            foreach ($lines as $line) {
+                if (trim($line) === '') continue;
+                $rows[] = str_getcsv($line, $delimiter);
+            }
         }
-
-        $firstLine = $lines[0];
-        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
-
-        $header = str_getcsv(array_shift($lines), $delimiter);
-        $header = array_map(fn($h) => strtolower(trim($h)), $header);
 
         $currentUser = Auth::user();
         $schoolId = $currentUser->school_id;
@@ -334,17 +365,16 @@ class StudentWebController extends Controller
         $imported = 0;
         $skipped = 0;
 
-        DB::beginTransaction();
         try {
-            foreach ($lines as $line) {
-                if (empty(trim($line))) continue;
-
-                $row = str_getcsv($line, $delimiter);
+            foreach ($rows as $row) {
+                if (!is_array($row)) continue;
+                $nonEmpty = array_filter($row, fn($v) => trim((string) $v) !== '');
+                if (empty($nonEmpty)) continue;
                 if (count($row) < 3) continue;
 
                 $data = [];
                 foreach ($header as $index => $colName) {
-                    $data[$colName] = isset($row[$index]) ? trim($row[$index]) : '';
+                    $data[$colName] = isset($row[$index]) ? trim((string) $row[$index]) : '';
                 }
 
                 $nama = $data['nama'] ?? '';
@@ -352,19 +382,6 @@ class StudentWebController extends Controller
                 $nisn = $data['nisn'] ?? '';
 
                 if (empty($nama) || empty($nis)) {
-                    $skipped++;
-                    continue;
-                }
-
-                $existing = Student::where('school_id', $schoolId)
-                    ->where(function ($q) use ($nis, $nisn) {
-                        $q->where('nis', $nis);
-                        if (!empty($nisn)) {
-                            $q->orWhere('nisn', $nisn);
-                        }
-                    })->first();
-
-                if ($existing) {
                     $skipped++;
                     continue;
                 }
@@ -385,11 +402,46 @@ class StudentWebController extends Controller
                     continue;
                 }
 
+                $existing = Student::withoutGlobalScopes()->withTrashed()
+                    ->where('school_id', $schoolId)
+                    ->where(function ($q) use ($nis, $nisn) {
+                        $q->where('nis', $nis);
+                        if (!empty($nisn)) {
+                            $q->orWhere('nisn', $nisn);
+                        }
+                    })->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $userId = $existing->user_id;
+                        $existing->restore();
+                        $existing->forceFill([
+                            'school_id'  => $schoolId,
+                            'nis'        => $nis,
+                            'nisn'       => !empty($nisn) ? $nisn : ($existing->nisn ?: ('NISN' . $nis . rand(100, 999))),
+                            'gender'     => in_array(strtoupper($data['gender'] ?? $existing->gender ?? 'L'), ['L', 'P']) ? strtoupper($data['gender'] ?? $existing->gender ?? 'L') : 'L',
+                            'birth_date' => !empty($data['birth_date']) ? $data['birth_date'] : ($existing->birth_date ?? now()->subYears(16)->format('Y-m-d')),
+                            'class_id'   => $classId,
+                        ])->save();
+                        if ($userId) {
+                            $u = User::withoutGlobalScopes()->withTrashed()->find($userId);
+                            if ($u) {
+                                $u->restore();
+                                $u->forceFill(['name' => $nama, 'school_id' => $schoolId, 'role' => 'student'])->save();
+                            }
+                        }
+                        $imported++;
+                    } else {
+                        $skipped++;
+                    }
+                    continue;
+                }
+
                 $email = !empty($data['email']) ? $data['email'] : null;
-                if (empty($email) || User::where('email', $email)->exists()) {
+                if (empty($email) || User::withoutGlobalScopes()->withTrashed()->where('email', $email)->exists()) {
                     $cleanName = strtolower(preg_replace('/[^a-z0-9]/', '', $nama));
                     $email = "siswa.{$nis}.{$cleanName}@sekolah.id";
-                    if (User::where('email', $email)->exists()) {
+                    if (User::withoutGlobalScopes()->withTrashed()->where('email', $email)->exists()) {
                         $email = "siswa.{$nis}." . uniqid() . "@sekolah.id";
                     }
                 }
@@ -401,32 +453,37 @@ class StudentWebController extends Controller
 
                 $birthDate = !empty($data['birth_date']) ? $data['birth_date'] : now()->subYears(16)->format('Y-m-d');
 
-                $user = User::create([
-                    'school_id' => $schoolId,
-                    'name'      => $nama,
-                    'email'     => $email,
-                    'password'  => Hash::make('siswa123'),
-                    'role'      => 'student',
-                ]);
+                try {
+                    $user = User::create([
+                        'school_id' => $schoolId,
+                        'name'      => $nama,
+                        'email'     => $email,
+                        'password'  => Hash::make('siswa123'),
+                        'role'      => 'student',
+                    ]);
 
-                Student::create([
-                    'school_id'  => $schoolId,
-                    'user_id'    => $user->id,
-                    'nis'        => $nis,
-                    'nisn'       => !empty($nisn) ? $nisn : ('NISN' . $nis . rand(100, 999)),
-                    'gender'     => $gender,
-                    'birth_date' => $birthDate,
-                    'class_id'   => $classId,
-                ]);
+                    Student::create([
+                        'school_id'  => $schoolId,
+                        'user_id'    => $user->id,
+                        'nis'        => $nis,
+                        'nisn'       => !empty($nisn) ? $nisn : ('NISN' . $nis . rand(100, 999)),
+                        'gender'     => $gender,
+                        'birth_date' => $birthDate,
+                        'class_id'   => $classId,
+                    ]);
 
-                $imported++;
+                    $imported++;
+                } catch (\Illuminate\Database\QueryException $e) {
+                    if ((string) $e->getCode() === '23000') {
+                        $skipped++;
+                        continue;
+                    }
+                    throw $e;
+                }
             }
-
-            DB::commit();
         } catch (\Throwable $e) {
-            DB::rollBack();
             \Illuminate\Support\Facades\Log::error($e);
-            return redirect()->route('students.index')->with('error', 'Gagal mengimpor data. Coba periksa format file dan ulangi.');
+            return redirect()->route('students.index')->with('error', 'Gagal mengimpor data siswa. Periksa format file dan ulangi. Detail: ' . $e->getMessage());
         }
 
         return redirect()->route('students.index')->with(
