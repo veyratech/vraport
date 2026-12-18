@@ -1,0 +1,26 @@
+{
+  "name": "VEYRA RAPORT",
+  "short_name": "VEYRA RAPORT",
+  "description": "Digitalisasi Raport, Untuk Pendidikan Lebih Baik.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#063f38",
+  "theme_color": "#0f5f4a",
+  "orientation": "portrait-primary",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/refrensi/logo-veyra-raport.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/refrensi/logo-veyra-raport.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

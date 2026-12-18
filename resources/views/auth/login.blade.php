@@ -2,8 +2,14 @@
 <html lang="id" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0f5f4a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VEYRA RAPORT">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('refrensi/logo-veyra-raport.png') }}">
     <title>Masuk - VEYRA RAPORT</title>
     <link rel="icon" type="image/png" href="{{ asset('refrensi/logo-veyra-raport.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -495,6 +501,13 @@
                 forgotToggle.setAttribute('aria-expanded', willShow ? 'true' : 'false');
             });
         })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
     </script>
 </body>
 </html>
