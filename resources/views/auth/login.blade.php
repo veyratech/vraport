@@ -89,13 +89,144 @@
             from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Splash screen */
+        .v-splash {
+            position: fixed; inset: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(160deg, #063f38 0%, #075e50 42%, #0a7a67 100%);
+            color: #effffb;
+            padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+            transition: opacity .6s ease, visibility .6s ease;
+            overflow: hidden;
+        }
+        .v-splash.is-hiding { opacity: 0; visibility: hidden; pointer-events: none; }
+        .v-splash-bg {
+            position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 50% at 30% 25%, rgba(22,198,163,.18), transparent 60%),
+                radial-gradient(ellipse 45% 40% at 75% 70%, rgba(127,220,183,.12), transparent 60%),
+                linear-gradient(180deg, rgba(255,255,255,.03), transparent 35%);
+            animation: vSplashBg .6s ease-out both;
+        }
+        .v-splash-wave {
+            position: absolute; width: 140vmax; height: 140vmax; border-radius: 45%;
+            filter: blur(2px); opacity: 0;
+        }
+        .v-splash-wave-a {
+            top: -35%; left: -20%;
+            background: radial-gradient(circle at 35% 35%, rgba(22,198,163,.28), rgba(7,94,80,0) 68%);
+            animation: vWaveDrift 8s ease-in-out 0.5s infinite alternate, vFadeIn 1s ease-out .5s both;
+        }
+        .v-splash-wave-b {
+            bottom: -45%; right: -25%;
+            background: radial-gradient(circle at 65% 65%, rgba(127,255,212,.16), rgba(6,63,56,0) 70%);
+            animation: vWaveDriftB 9s ease-in-out 0.7s infinite alternate, vFadeIn 1s ease-out .7s both;
+        }
+        .v-splash-glow {
+            position: absolute; width: min(420px, 70vw); height: min(420px, 70vw);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(127,255,212,.20) 0%, rgba(22,198,163,.08) 35%, transparent 72%);
+            filter: blur(10px);
+            animation: vGlow 2.8s ease-in-out 1s both;
+        }
+        .v-splash-content {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            width: min(420px, 100%);
+        }
+        .v-splash-logo-wrap {
+            position: relative;
+            width: clamp(132px, 34vw, 188px); height: clamp(132px, 34vw, 188px);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 28px;
+            animation: vLogoIn 1s cubic-bezier(.16,.84,.44,1) 1s both;
+        }
+        .v-splash-logo-wrap::before {
+            content: ''; position: absolute; inset: -18%;
+            border-radius: 40px;
+            background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,0));
+            border: 1px solid rgba(255,255,255,.10);
+            box-shadow: 0 20px 60px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.18);
+            backdrop-filter: blur(2px);
+        }
+        .v-splash-logo {
+            position: relative; width: 78%; height: 78%; object-fit: contain;
+            filter: drop-shadow(0 10px 28px rgba(0,0,0,.22));
+        }
+        .v-splash-brand {
+            font-size: clamp(28px, 6.5vw, 40px); font-weight: 800; letter-spacing: .02em;
+            line-height: 1.1; margin: 0;
+            color: #effffb;
+            animation: vTextIn .8s ease-out 2s both;
+        }
+        .v-splash-brand span { color: #7fe6c6; }
+        .v-splash-tagline {
+            margin-top: 12px;
+            font-size: clamp(13px, 3.2vw, 15px); line-height: 1.7;
+            color: rgba(239,255,251,.78); font-weight: 500;
+            max-width: 320px;
+            animation: vTextIn .8s ease-out 2.25s both;
+        }
+        .v-splash-loader {
+            margin-top: 34px;
+            width: 120px; height: 3px; border-radius: 999px;
+            background: rgba(255,255,255,.12); overflow: hidden;
+            position: relative;
+            animation: vFadeIn .5s ease-out 2.8s both;
+        }
+        .v-splash-loader::after {
+            content: ''; position: absolute; inset: 0;
+            width: 45%; border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #7fe6c6, transparent);
+            animation: vLoader 1.2s ease-in-out 2.8s infinite;
+        }
+        .v-splash-powered {
+            position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 0; right: 0;
+            text-align: center;
+            font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+            color: rgba(239,255,251,.48);
+            animation: vFadeIn .8s ease-out 2.4s both;
+        }
+        @keyframes vSplashBg { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes vFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes vTextIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes vLogoIn {
+            from { opacity: 0; transform: scale(.84) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes vWaveDrift { from { transform: translate(0,0) rotate(0deg); } to { transform: translate(4%, 3%) rotate(8deg); } }
+        @keyframes vWaveDriftB { from { transform: translate(0,0) rotate(0deg); } to { transform: translate(-4%, -2%) rotate(-6deg); } }
+        @keyframes vGlow { 0% { opacity: 0; transform: scale(.9); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1.04); } }
+        @keyframes vLoader { from { transform: translateX(-140%); } to { transform: translateX(320%); } }
+
         @media (prefers-reduced-motion: reduce) {
             .fade-up, .fade-up-delay { animation: none !important; }
             .btn-primary, .btn-sso, .input-shell { transition: none !important; }
+            .v-splash-bg, .v-splash-wave, .v-splash-glow, .v-splash-logo-wrap, .v-splash-brand, .v-splash-tagline, .v-splash-loader, .v-splash-loader::after, .v-splash-powered { animation: none !important; opacity: 1 !important; transform: none !important; }
+            .v-splash { transition: none !important; }
         }
     </style>
 </head>
 <body class="min-h-screen antialiased">
+    {{-- VEYRA RAPORT Splash Screen --}}
+    <div id="vraport-splash" class="v-splash" aria-label="Memuat VEYRA RAPORT" role="status" aria-busy="true">
+        <div class="v-splash-bg" aria-hidden="true">
+            <div class="v-splash-wave v-splash-wave-a"></div>
+            <div class="v-splash-wave v-splash-wave-b"></div>
+        </div>
+        <div class="v-splash-glow" aria-hidden="true"></div>
+        <div class="v-splash-content">
+            <div class="v-splash-logo-wrap">
+                <img src="{{ asset('refrensi/logo-veyra-raport.png') }}" alt="Logo VEYRA RAPORT" class="v-splash-logo" width="160" height="160" fetchpriority="high" decoding="async">
+            </div>
+            <p class="v-splash-brand">VEYRA <span>RAPORT</span></p>
+            <p class="v-splash-tagline">Digitalisasi Raport, Untuk Pendidikan Lebih Baik.</p>
+            <div class="v-splash-loader" aria-hidden="true"></div>
+        </div>
+        <p class="v-splash-powered">Powered by VEYRA EDUCATE</p>
+    </div>
+
     <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8" style="background: radial-gradient(ellipse at top left, var(--bg-accent), var(--bg) 55%);">
         <div class="w-full max-w-6xl theme-surface rounded-[28px] overflow-hidden border theme-line grid lg:grid-cols-2 min-h-[680px]">
 
@@ -339,6 +470,31 @@
     </div>
     <script>
         (function () {
+            var splash = document.getElementById('vraport-splash');
+            if (splash) {
+                var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var hideSplash = function () {
+                    if (!splash || splash.classList.contains('is-hiding')) return;
+                    splash.classList.add('is-hiding');
+                    splash.setAttribute('aria-busy', 'false');
+                    setTimeout(function () {
+                        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+                    }, 700);
+                };
+                var onReady = function () {
+                    if (reduce) { hideSplash(); return; }
+                    // Transition out after real page initialization is complete.
+                    hideSplash();
+                };
+                if (document.readyState === 'complete') {
+                    onReady();
+                } else {
+                    window.addEventListener('load', onReady, { once: true });
+                    // Safety fallback only if load event never fires.
+                    setTimeout(onReady, 4000);
+                }
+            }
+
             const root = document.documentElement;
             const toggle = document.getElementById('themeToggle');
             const icon = document.getElementById('themeToggleIcon');
