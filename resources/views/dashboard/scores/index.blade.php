@@ -218,14 +218,11 @@
                                                         class="p-0.5 text-gray-400 hover:text-primary transition" title="Ubah Bobot / Judul">
                                                         <i class="fa-solid fa-pen text-[9px]"></i>
                                                     </button>
-                                                    <form method="POST" action="{{ route('scores.assessment.destroy', $asm->id) }}" class="inline"
-                                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus kolom asesmen \'{{ $asm->title }}\' beserta nilai yang telah tersimpan?')">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="p-0.5 text-gray-400 hover:text-rose-600 transition" title="Hapus Asesmen">
-                                                            <i class="fa-solid fa-trash-can text-[9px]"></i>
-                                                        </button>
-                                                    </form>
+                                                    <button type="button"
+                                                        onclick="submitDeleteAssessment('{{ route('scores.assessment.destroy', $asm->id) }}', @js($asm->title))"
+                                                        class="p-0.5 text-gray-400 hover:text-rose-600 transition" title="Hapus Asesmen">
+                                                        <i class="fa-solid fa-trash-can text-[9px]"></i>
+                                                    </button>
                                                 </div>
                                                 @endif
                                             </div>
@@ -317,6 +314,10 @@
                             </button>
                         @endif
                     </div>
+                </form>
+                <form id="deleteAssessmentForm" method="POST" action="" class="hidden">
+                    @csrf
+                    @method('DELETE')
                 </form>
             @endif
         </div>
@@ -586,6 +587,13 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+    }
+
+    function submitDeleteAssessment(action, title) {
+        if (!confirm('Apakah Anda yakin ingin menghapus kolom asesmen "' + title + '" beserta nilai yang telah tersimpan?')) return;
+        const form = document.getElementById('deleteAssessmentForm');
+        form.action = action;
+        form.submit();
     }
 
     function openEditAssessmentModal(asm) {
