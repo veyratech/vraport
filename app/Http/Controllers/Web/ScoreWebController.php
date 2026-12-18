@@ -126,8 +126,12 @@ class ScoreWebController extends Controller
             $teacherSubjectClasses = $tsQuery->get();
         }
 
-        $selectedTscId = $request->teacher_subject_class_id ?? $teacherSubjectClasses->first()?->id;
-        $selectedTsc = $teacherSubjectClasses->firstWhere('id', $selectedTscId);
+        $selectedTscId = $request->teacher_subject_class_id;
+        $selectedTsc = $selectedTscId ? $teacherSubjectClasses->firstWhere('id', $selectedTscId) : null;
+        if (!$selectedTsc) {
+            $selectedTsc = $teacherSubjectClasses->first();
+            $selectedTscId = $selectedTsc?->id;
+        }
 
         $assessments = collect();
         $students = collect();
