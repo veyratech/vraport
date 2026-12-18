@@ -139,7 +139,7 @@
             position: relative;
             width: clamp(132px, 34vw, 188px); height: clamp(132px, 34vw, 188px);
             display: flex; align-items: center; justify-content: center;
-            margin-bottom: 28px;
+            margin-bottom: 44px;
             animation: vLogoIn 1s cubic-bezier(.16,.84,.44,1) 1s both;
         }
         .v-splash-logo-wrap::before {
@@ -162,14 +162,14 @@
         }
         .v-splash-brand span { color: #7fe6c6; }
         .v-splash-tagline {
-            margin-top: 12px;
-            font-size: clamp(13px, 3.2vw, 15px); line-height: 1.7;
+            margin-top: 16px;
+            font-size: clamp(13px, 3.2vw, 15px); line-height: 1.8;
             color: rgba(239,255,251,.78); font-weight: 500;
             max-width: 320px;
             animation: vTextIn .8s ease-out 2.25s both;
         }
         .v-splash-loader {
-            margin-top: 34px;
+            margin-top: 40px;
             width: 120px; height: 3px; border-radius: 999px;
             background: rgba(255,255,255,.12); overflow: hidden;
             position: relative;
@@ -475,7 +475,7 @@
                 var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 var started = (window.performance && performance.now) ? performance.now() : Date.now();
                 var loaded = false;
-                var minVisibleMs = 2600; // ensures brand sequence is visible; not a fake loading timer
+                var minVisibleMs = 4200; // ensures brand sequence is visible; not a fake loading timer
                 var hideSplash = function () {
                     if (!splash || splash.classList.contains('is-hiding')) return;
                     splash.classList.add('is-hiding');
