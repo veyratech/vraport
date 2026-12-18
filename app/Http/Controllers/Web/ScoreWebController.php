@@ -103,6 +103,10 @@ class ScoreWebController extends Controller
             } elseif (!empty(session('superadmin_active_school_id'))) {
                 $classesQuery->where('school_id', session('superadmin_active_school_id'));
             }
+        } elseif ($user->role === 'teacher') {
+            $classesQuery->whereHas('teacherSubjectClasses', function ($q) use ($user) {
+                $q->where('teacher_id', $user->id);
+            });
         }
         $classes = $classesQuery->get();
 
