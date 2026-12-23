@@ -203,8 +203,16 @@ class ScoreWebController extends Controller
             abort(403, 'Hanya admin sekolah yang dapat menambah kolom asesmen.');
         }
 
-        // Buat asesmen untuk semua mapel (TSC) pada kelas yang sama agar admin cukup input sekali.
-        $targets = TeacherSubjectClass::where('class_id', $tsc->class_id)
+        // Buat asesmen untuk semua mapel (TSC) lintas semua kelas pada sekolah/tahun ajaran yang sama.
+        $schoolId = $tsc->class?->school_id;
+        $targets = TeacherSubjectClass::query()
+            ->when($schoolId, function ($q) use ($schoolId) {
+                $q->whereHas('class', function ($cq) use ($schoolId) {
+                    $cq->where('school_id', $schoolId)->whereNull('deleted_at');
+                });
+            }, function ($q) use ($tsc) {
+                $q->where('class_id', $tsc->class_id);
+            })
             ->when($tsc->academic_year_id, fn($q) => $q->where('academic_year_id', $tsc->academic_year_id))
             ->get();
 
@@ -225,7 +233,7 @@ class ScoreWebController extends Controller
             $created++;
         }
 
-        return redirect()->back()->with('success', "Asesmen '{$validated['title']}' berhasil ditambahkan ke {$created} mapel di kelas ini.");
+        return redirect()->back()->with('success', "Asesmen '{$validated['title']}' berhasil ditambahkan ke {$created} mapel (lintas semua kelas).");
     }
 
     public function updateAssessment(Request $request, int $id)
