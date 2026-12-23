@@ -95,8 +95,9 @@ class ReportCardWebController extends Controller
             'pending' => $reportCards->where('is_locked', false)->count(),
         ];
 
-        // Bintang Kelas: siswa terbaik (rata-rata tertinggi) dari seluruh kelas.
+        // Bintang Kelas: ranking gabungan seluruh kelas (top 3).
         $bintangKelas = null;
+        $bintangKelasTop3 = collect();
         if ($activeAcademicYear) {
             $schoolId = $selectedClass->school_id
                 ?? $activeAcademicYear->school_id
@@ -121,7 +122,7 @@ class ReportCardWebController extends Controller
                     ->get();
 
                 $gradeCalc = app(\App\Services\GradeCalculationService::class);
-                $best = null;
+                $rows = [];
                 foreach ($allStudents as $stu) {
                     $tscs = $allTsc->get($stu->class_id, collect());
                     $total = 0.0;
@@ -134,16 +135,25 @@ class ReportCardWebController extends Controller
                         }
                     }
                     if ($count === 0) continue;
-                    $avg = round($total / $count, 2);
-                    if (!$best || $avg > $best['average']) {
-                        $best = [
-                            'student' => $stu,
-                            'average' => $avg,
-                            'class' => $stu->class?->name ?? '-',
-                        ];
+                    $rows[] = [
+                        'student' => $stu,
+                        'average' => round($total / $count, 2),
+                        'class' => $stu->class?->name ?? '-',
+                    ];
+                }
+                usort($rows, fn($a, $b) => $b['average'] <=> $a['average']);
+                $rank = 0;
+                foreach ($rows as $i => &$row) {
+                    if ($i > 0 && $row['average'] === $rows[$i - 1]['average']) {
+                        $row['rank'] = $rows[$i - 1]['rank'];
+                    } else {
+                        $rank = $i + 1;
+                        $row['rank'] = $rank;
                     }
                 }
-                $bintangKelas = $best;
+                unset($row);
+                $bintangKelasTop3 = collect($rows)->filter(fn($r) => $r['rank'] <= 3)->values();
+                $bintangKelas = $bintangKelasTop3->first();
             }
         }
 
@@ -156,7 +166,8 @@ class ReportCardWebController extends Controller
             'reportCards',
             'stats',
             'schools',
-            'bintangKelas'
+            'bintangKelas',
+            'bintangKelasTop3'
         ));
     }
 
@@ -346,6 +357,64 @@ class ReportCardWebController extends Controller
         $zip->close();
 
         return response()->download($tempZipPath, $zipFileName)->deleteFileAfterSend(true);
+    }
+
+    public function bintangKelasCertificate(Request $request)
+    {
+        $user = Auth::user();
+        $rankWanted = (int) $request->query('rank', 1);
+        if (!in_array($rankWanted, [1,2,3], true)) $rankWanted = 1;
+
+        $activeAcademicYear = AcademicYear::where('is_active', true);
+        if ($user->role !== 'super_admin') {
+            $activeAcademicYear->where('school_id', $user->school_id);
+        } elseif (session('superadmin_active_school_id')) {
+            $activeAcademicYear->where('school_id', session('superadmin_active_school_id'));
+        }
+        $activeAcademicYear = $activeAcademicYear->first();
+        if (!$activeAcademicYear) return redirect()->back()->with('error', 'Tidak ada tahun ajaran aktif.');
+
+        $schoolId = $activeAcademicYear->school_id ?? $user->school_id ?? session('superadmin_active_school_id');
+        $school = School::find($schoolId);
+        $schoolClasses = ClassModel::withoutGlobalScopes()->where('school_id', $schoolId)->whereNull('deleted_at')->get();
+        $allTsc = \App\Models\TeacherSubjectClass::with('subject')
+            ->whereIn('class_id', $schoolClasses->pluck('id'))
+            ->where('academic_year_id', $activeAcademicYear->id)
+            ->get()->groupBy('class_id');
+        $allStudents = Student::with(['user', 'class'])
+            ->whereIn('class_id', $schoolClasses->pluck('id'))
+            ->where('school_id', $schoolId)
+            ->get();
+
+        $gradeCalc = app(\App\Services\GradeCalculationService::class);
+        $rows = [];
+        foreach ($allStudents as $stu) {
+            $tscs = $allTsc->get($stu->class_id, collect());
+            $total = 0.0; $count = 0;
+            foreach ($tscs as $tsc) {
+                $score = $gradeCalc->calculateFinalScore($stu->id, $tsc->id);
+                if ($score !== null) { $total += (float) $score; $count++; }
+            }
+            if ($count === 0) continue;
+            $rows[] = [
+                'student' => $stu,
+                'average' => round($total / $count, 2),
+                'class' => $stu->class?->name ?? '-',
+            ];
+        }
+        usort($rows, fn($a, $b) => $b['average'] <=> $a['average']);
+        $rank = 0;
+        foreach ($rows as $i => &$row) {
+            if ($i > 0 && $row['average'] === $rows[$i - 1]['average']) $row['rank'] = $rows[$i - 1]['rank'];
+            else { $rank = $i + 1; $row['rank'] = $rank; }
+        }
+        unset($row);
+
+        $recipient = collect($rows)->first(fn($r) => $r['rank'] === $rankWanted);
+        if (!$recipient) return redirect()->back()->with('error', 'Data peringkat belum tersedia.');
+
+        $top3 = collect($rows)->filter(fn($r) => $r['rank'] <= 3)->values();
+        return view('dashboard.reports.bintang-kelas-piagam', compact('recipient', 'top3', 'school', 'activeAcademicYear', 'rankWanted'));
     }
 
     /**

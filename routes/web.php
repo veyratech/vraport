@@ -144,6 +144,7 @@ Route::middleware(['auth', 'role:super_admin,school_admin,teacher'])->prefix('da
     // Rekap Rapor
     Route::prefix('reports')->name('reports.')->group(function () {
         Route::get('/', [ReportCardWebController::class, 'index'])->name('index');
+        Route::get('/bintang-kelas/piagam', [ReportCardWebController::class, 'bintangKelasCertificate'])->name('bintang-kelas.certificate');
         Route::get('/leger/{classId}', [ReportCardWebController::class, 'exportLeger'])->name('leger');
         Route::get('/leger/{classId}/preview', [ReportCardWebController::class, 'showLeger'])->name('leger.preview');
         Route::get('/{classId}/download-zip', [ReportCardWebController::class, 'downloadClassZip'])->name('download-zip');

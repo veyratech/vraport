@@ -109,21 +109,35 @@
         </div>
     </div>
 
-    @if(!empty($bintangKelas))
-    <div class="bg-gradient-to-r from-amber-50 via-white to-emerald-50 border border-amber-200/70 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-4 min-w-0">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0 ring-1 ring-amber-200">
-                <i class="fa-solid fa-star"></i>
+    @if(!empty($bintangKelasTop3) && $bintangKelasTop3->count() > 0)
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h3 class="font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-star text-amber-500"></i> Bintang Kelas (Gabungan Semua Kelas)</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Peringkat 1-3 berdasarkan rata-rata tertinggi dari seluruh kelas (tahun ajaran aktif).</p>
             </div>
-            <div class="min-w-0">
-                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">Bintang Kelas (Semua Kelas)</p>
-                <h3 class="text-lg font-bold text-gray-900 mt-1 truncate">{{ $bintangKelas['student']->user->name ?? '-' }}</h3>
-                <p class="text-xs text-gray-600 mt-0.5">Kelas {{ $bintangKelas['class'] ?? '-' }} • Nilai rata-rata tertinggi gabungan semua kelas</p>
-            </div>
+            <a href="{{ route('reports.bintang-kelas.certificate', ['rank' => 1]) }}" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                <i class="fa-solid fa-certificate"></i> Cetak Piagam Juara 1
+            </a>
         </div>
-        <div class="bg-white/80 border border-amber-100 rounded-xl px-4 py-3 text-center shrink-0">
-            <p class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Rata-Rata</p>
-            <p class="text-2xl font-black text-emerald-700 mt-0.5">{{ number_format($bintangKelas['average'], 2, ',', '.') }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-gray-100">
+            @foreach($bintangKelasTop3 as $row)
+            <div class="p-5 {{ $row['rank'] == 1 ? 'bg-amber-50/40' : '' }}">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider {{ $row['rank'] == 1 ? 'text-amber-700' : ($row['rank'] == 2 ? 'text-slate-600' : 'text-orange-700') }}">Peringkat #{{ $row['rank'] }}</p>
+                        <p class="font-bold text-gray-900 mt-1 truncate">{{ $row['student']->user->name ?? '-' }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Kelas {{ $row['class'] }}</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-2xl font-black text-emerald-700">{{ number_format($row['average'], 2, ',', '.') }}</p>
+                        <a href="{{ route('reports.bintang-kelas.certificate', ['rank' => $row['rank']]) }}" class="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-800">
+                            <i class="fa-solid fa-print"></i> Piagam
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @endforeach
         </div>
     </div>
     @endif
