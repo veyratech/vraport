@@ -93,7 +93,11 @@
                 <div class="sign-block">
                     <p class="sign-date">&nbsp;</p>
                     <p class="sign-role">Mengetahui, Kepala Sekolah</p>
-                    <div class="sign-gap"></div>
+                    <div class="sign-gap">
+                        @if(!empty($school->principal_signature))
+                            <img src="{{ asset('storage/' . $school->principal_signature) }}" alt="Tanda tangan kepala sekolah" class="sign-image">
+                        @endif
+                    </div>
                     <p class="sign-name">{{ $school->principal_name ?? '........................................' }}</p>
                     <p class="sign-nip">@if(!empty($school->principal_nip))NIP. {{ $school->principal_nip }}@else &nbsp; @endif</p>
                 </div>
@@ -199,7 +203,8 @@
 .sign-block{width:70mm;text-align:center}
 .sign-date,.sign-role{margin:0;font-size:12px;color:#334155}
 .sign-role{margin-top:2px}
-.sign-gap{height:22mm}
+.sign-gap{height:22mm;display:flex;align-items:flex-end;justify-content:center}
+.sign-image{max-height:20mm;max-width:55mm;object-fit:contain}
 .sign-name{margin:0;padding-top:4px;border-top:1px solid #4b5563;font-size:12px;font-weight:700;color:#111827}
 .sign-nip{margin:3px 0 0;font-size:11px;color:#475569}
 
