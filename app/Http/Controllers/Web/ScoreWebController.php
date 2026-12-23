@@ -197,20 +197,35 @@ class ScoreWebController extends Controller
             'weight'                   => 'required|numeric|min:1|max:100',
         ]);
 
-        $tsc = TeacherSubjectClass::findOrFail($validated['teacher_subject_class_id']);
+        $tsc = TeacherSubjectClass::with('class')->findOrFail($validated['teacher_subject_class_id']);
         $this->assertTscAccess($tsc);
         if (Auth::user()->role === 'teacher') {
             abort(403, 'Hanya admin sekolah yang dapat menambah kolom asesmen.');
         }
 
-        Assessment::create([
-            'teacher_subject_class_id' => $tsc->id,
-            'title'                    => $validated['title'],
-            'type'                     => $validated['type'],
-            'weight'                   => $validated['weight'],
-        ]);
+        // Buat asesmen untuk semua mapel (TSC) pada kelas yang sama agar admin cukup input sekali.
+        $targets = TeacherSubjectClass::where('class_id', $tsc->class_id)
+            ->when($tsc->academic_year_id, fn($q) => $q->where('academic_year_id', $tsc->academic_year_id))
+            ->get();
 
-        return redirect()->back()->with('success', "Asesmen '{$validated['title']}' berhasil ditambahkan!");
+        $created = 0;
+        foreach ($targets as $target) {
+            $exists = Assessment::where('teacher_subject_class_id', $target->id)
+                ->where('title', $validated['title'])
+                ->where('type', $validated['type'])
+                ->exists();
+            if ($exists) continue;
+
+            Assessment::create([
+                'teacher_subject_class_id' => $target->id,
+                'title'                    => $validated['title'],
+                'type'                     => $validated['type'],
+                'weight'                   => $validated['weight'],
+            ]);
+            $created++;
+        }
+
+        return redirect()->back()->with('success', "Asesmen '{$validated['title']}' berhasil ditambahkan ke {$created} mapel di kelas ini.");
     }
 
     public function updateAssessment(Request $request, int $id)
