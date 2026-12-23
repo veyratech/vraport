@@ -136,8 +136,8 @@
 
 <style>
 .piagam-a4 {
-    width: 297mm;
-    min-height: 210mm;
+    width: 210mm;
+    min-height: 297mm;
     margin: 0 auto;
     background: #fffefb;
     position: relative;
@@ -153,7 +153,7 @@
 .piagam-corner.tr { top:14mm; right:14mm; border-width:2px 2px 0 0; }
 .piagam-corner.bl { bottom:14mm; left:14mm; border-width:0 0 2px 2px; }
 .piagam-corner.br { bottom:14mm; right:14mm; border-width:0 2px 2px 0; }
-.piagam-content { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:space-between; min-height:174mm; }
+.piagam-content { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:space-between; min-height:261mm; }
 .piagam-header { display:flex; justify-content:center; margin-bottom:6mm; }
 .piagam-header-brand { display:flex; align-items:center; gap:14px; text-align:left; }
 .piagam-logo { width:18mm; height:18mm; object-fit:contain; }
@@ -161,22 +161,22 @@
 .piagam-school-sub { font-size:10px; color:#64748b; margin:2px 0 0; max-width:170mm; }
 .piagam-title-wrap { text-align:center; margin-top:2mm; }
 .piagam-kicker { margin:0; font-size:14px; letter-spacing:.42em; color:#a16207; font-weight:700; }
-.piagam-title { margin:4px 0 0; font-size:46px; line-height:1; font-weight:800; color:#14532d; font-family: Georgia, 'Times New Roman', serif; letter-spacing:.04em; }
+.piagam-title { margin:6px 0 0; font-size:44px; line-height:1.05; font-weight:800; color:#14532d; font-family: Georgia, 'Times New Roman', serif; letter-spacing:.04em; }
 .piagam-title-line { width:70mm; height:2px; margin:10px auto 0; background:linear-gradient(90deg,transparent,#c8a95a,transparent); }
 .piagam-period { margin:10px 0 0; font-size:12px; color:#64748b; }
 .piagam-body { text-align:center; margin-top:8mm; }
 .piagam-given { margin:0; font-size:14px; color:#475569; }
 .piagam-name { margin:10px 0 0; font-size:38px; line-height:1.15; font-weight:800; color:#0f172a; font-family: Georgia, 'Times New Roman', serif; }
 .piagam-class { margin:8px 0 0; font-size:16px; color:#334155; }
-.piagam-badges { margin-top:10mm; display:flex; justify-content:center; gap:14mm; flex-wrap:wrap; }
+.piagam-badges { margin-top:12mm; display:flex; justify-content:center; gap:10mm; flex-wrap:wrap; }
 .piagam-badge { min-width:52mm; padding:10px 16px; border:1px solid #eadfbf; background:#fffaf0; border-radius:10px; text-align:center; }
 .piagam-badge-label { display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#92400e; font-weight:700; }
 .piagam-badge-value { display:block; margin-top:4px; font-size:30px; font-weight:800; }
 .piagam-badge-value.rank { color:#b45309; }
 .piagam-badge-value.score { color:#166534; }
-.piagam-desc { margin:10mm auto 0; max-width:200mm; font-size:13px; line-height:1.8; color:#475569; }
-.piagam-footer { margin-top:10mm; display:flex; justify-content:space-between; align-items:flex-end; gap:10mm; }
-.piagam-sign { width:70mm; text-align:center; }
+.piagam-desc { margin:14mm auto 0; max-width:150mm; font-size:13px; line-height:1.9; color:#475569; }
+.piagam-footer { margin-top:18mm; display:flex; justify-content:space-between; align-items:flex-end; gap:8mm; }
+.piagam-sign { width:58mm; text-align:center; }
 .piagam-sign-place, .piagam-sign-role { margin:0; font-size:11px; color:#475569; }
 .piagam-sign-role { color:#334155; font-weight:600; margin-top:2px; }
 .piagam-sign-space { height:18mm; }
@@ -187,12 +187,12 @@
 .piagam-seal-inner .seal-top,.piagam-seal-inner .seal-bot{ display:block; font-size:6px; letter-spacing:.1em; }
 .piagam-seal-inner .seal-mid{ display:block; font-size:16px; margin:2px 0; }
 
-@page { size: A4 landscape; margin: 8mm; }
+@page { size: A4 portrait; margin: 8mm; }
 @media print {
     .no-print, header, aside, nav { display: none !important; }
     body { background: #fff !important; }
     main { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
-    .piagam-a4 { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 190mm !important; }
+    .piagam-a4 { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 277mm !important; }
     #piagam-area, #piagam-area * { visibility: visible !important; }
 }
 </style>
