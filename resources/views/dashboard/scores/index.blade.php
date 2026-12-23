@@ -160,17 +160,19 @@
                             <i class="fa-solid fa-file-arrow-up"></i>
                             <span>Upload Nilai CSV</span>
                         </button>
-                        <button type="button" onclick="openAssessmentModal()"
-                            class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
-                            <i class="fa-solid fa-plus-circle text-emerald-600"></i>
-                            <span>Tambah Asesmen</span>
-                        </button>
-                        @if($assessments->isNotEmpty())
-                        <button type="button" onclick="openPresetWeightsModal()"
-                            class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200 transition" title="Atur formula pembobotan nilai Kurikulum Merdeka">
-                            <i class="fa-solid fa-sliders text-indigo-600"></i>
-                            <span>Atur Bobot Merdeka</span>
-                        </button>
+                        @if(in_array(auth()->user()->role, ['super_admin', 'school_admin']))
+                            <button type="button" onclick="openAssessmentModal()"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+                                <i class="fa-solid fa-plus-circle text-emerald-600"></i>
+                                <span>Tambah Asesmen</span>
+                            </button>
+                            @if($assessments->isNotEmpty())
+                            <button type="button" onclick="openPresetWeightsModal()"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold border border-indigo-200 transition" title="Atur formula pembobotan nilai Kurikulum Merdeka">
+                                <i class="fa-solid fa-sliders text-indigo-600"></i>
+                                <span>Atur Bobot Merdeka</span>
+                            </button>
+                            @endif
                         @endif
                     @else
                         <span class="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 text-gray-400 rounded-lg text-xs font-medium cursor-not-allowed" title="Pengunggahan nilai dinonaktifkan karena rapor kelas ini telah dikunci">
@@ -185,13 +187,17 @@
                 <div class="p-12 text-center text-gray-400">
                     <i class="fa-solid fa-clipboard-list text-4xl mb-3 text-gray-300 block"></i>
                     <p class="text-sm font-medium text-gray-600">Belum ada kolom penilaian untuk mata pelajaran ini.</p>
-                    <p class="text-xs text-gray-400 mt-1 mb-4">Silakan buat kolom penilaian terlebih dahulu (misal: Tugas 1, UH 1, UTS, UAS).</p>
-                    @if(!$isClassLocked)
-                    <button type="button" onclick="openAssessmentModal()"
-                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow-sm transition inline-flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Buat Kolom Asesmen Baru</span>
-                    </button>
+                    @if(in_array(auth()->user()->role, ['super_admin', 'school_admin']))
+                        <p class="text-xs text-gray-400 mt-1 mb-4">Silakan buat kolom penilaian terlebih dahulu (misal: Tugas 1, UH 1, UTS, UAS).</p>
+                        @if(!$isClassLocked)
+                        <button type="button" onclick="openAssessmentModal()"
+                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow-sm transition inline-flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Buat Kolom Asesmen Baru</span>
+                        </button>
+                        @endif
+                    @else
+                        <p class="text-xs text-gray-400 mt-1">Admin sekolah belum membuat kolom asesmen. Guru hanya mengisi nilai setelah asesmen tersedia.</p>
                     @endif
                 </div>
             @elseif($students->isEmpty())
@@ -212,7 +218,7 @@
                                         <th class="py-3 px-3 min-w-[130px] text-center border-l border-gray-200 group relative">
                                             <div class="flex items-center justify-between gap-1 mb-1">
                                                 <span class="font-bold text-gray-800 truncate" title="{{ $asm->title }}">{{ $asm->title }}</span>
-                                                @if(!$isClassLocked)
+                                                @if(!$isClassLocked && in_array(auth()->user()->role, ['super_admin', 'school_admin']))
                                                 <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
                                                     <button type="button" onclick="openEditAssessmentModal({{ json_encode($asm) }})"
                                                         class="p-0.5 text-gray-400 hover:text-primary transition" title="Ubah Bobot / Judul">

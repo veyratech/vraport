@@ -199,6 +199,9 @@ class ScoreWebController extends Controller
 
         $tsc = TeacherSubjectClass::findOrFail($validated['teacher_subject_class_id']);
         $this->assertTscAccess($tsc);
+        if (Auth::user()->role === 'teacher') {
+            abort(403, 'Hanya admin sekolah yang dapat menambah kolom asesmen.');
+        }
 
         Assessment::create([
             'teacher_subject_class_id' => $tsc->id,
@@ -214,6 +217,9 @@ class ScoreWebController extends Controller
     {
         $assessment = Assessment::with('teacherSubjectClass')->findOrFail($id);
         $this->assertTscAccess($assessment->teacherSubjectClass);
+        if (Auth::user()->role === 'teacher') {
+            abort(403, 'Hanya admin sekolah yang dapat mengubah asesmen.');
+        }
 
         $validated = $request->validate([
             'title'  => 'required|string|max:100',
@@ -230,6 +236,9 @@ class ScoreWebController extends Controller
     {
         $assessment = Assessment::with('teacherSubjectClass')->findOrFail($id);
         $this->assertTscAccess($assessment->teacherSubjectClass);
+        if (Auth::user()->role === 'teacher') {
+            abort(403, 'Hanya admin sekolah yang dapat menghapus asesmen.');
+        }
 
         $title = $assessment->title;
         $assessment->delete();
@@ -241,6 +250,9 @@ class ScoreWebController extends Controller
     {
         $tsc = TeacherSubjectClass::findOrFail($teacherSubjectClassId);
         $this->assertTscAccess($tsc);
+        if (Auth::user()->role === 'teacher') {
+            abort(403, 'Hanya admin sekolah yang dapat mengatur bobot asesmen.');
+        }
 
         $preset = $request->validate([
             'preset' => 'required|in:balanced,merdeka_standard,summative_focus,equal',
