@@ -116,9 +116,9 @@
                 <h3 class="font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-star text-amber-500"></i> Bintang Kelas (Gabungan Semua Kelas)</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Peringkat 1-3 berdasarkan rata-rata tertinggi dari seluruh kelas (tahun ajaran aktif).</p>
             </div>
-            <a href="{{ route('reports.bintang-kelas.certificate', ['rank' => 1]) }}" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-sm transition">
-                <i class="fa-solid fa-certificate"></i> Cetak Piagam Juara 1
-            </a>
+            <button type="button" onclick="openPiagamPreview('{{ route('reports.bintang-kelas.certificate', ['rank' => 1]) }}')" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-bold shadow-sm transition">
+                <i class="fa-solid fa-eye"></i> Pratinjau Piagam Juara 1
+            </button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-gray-100">
             @foreach($bintangKelasTop3 as $row)
@@ -131,9 +131,9 @@
                     </div>
                     <div class="text-right shrink-0">
                         <p class="text-2xl font-black text-emerald-700">{{ number_format($row['average'], 2, ',', '.') }}</p>
-                        <a href="{{ route('reports.bintang-kelas.certificate', ['rank' => $row['rank']]) }}" class="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-800">
-                            <i class="fa-solid fa-print"></i> Piagam
-                        </a>
+                        <button type="button" onclick="openPiagamPreview('{{ route('reports.bintang-kelas.certificate', ['rank' => $row['rank']]) }}')" class="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-800">
+                            <i class="fa-solid fa-eye"></i> Pratinjau
+                        </button>
                     </div>
                 </div>
             </div>
@@ -467,6 +467,29 @@
     </div>
 </div>
 
+<!-- Modal Pratinjau Piagam -->
+<div id="piagamPreviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closePiagamPreview()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-4 sm:px-6 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+            <div>
+                <h3 class="font-bold text-gray-800">Pratinjau Piagam Bintang Kelas</h3>
+                <p class="text-xs text-gray-500">Pratinjau dulu, lalu cetak/simpan PDF dari halaman piagam jika sudah sesuai.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a id="piagamPreviewOpenNew" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tab
+                </a>
+                <button type="button" onclick="closePiagamPreview()" class="w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 bg-slate-100">
+            <iframe id="piagamPreviewFrame" src="about:blank" class="w-full h-full bg-white" title="Pratinjau Piagam"></iframe>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
     let ekskulIndex = 0;
@@ -636,6 +659,24 @@
 
     function closeDetailsModal() {
         const modal = document.getElementById('detailsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function openPiagamPreview(url) {
+        const modal = document.getElementById('piagamPreviewModal');
+        const frame = document.getElementById('piagamPreviewFrame');
+        const openNew = document.getElementById('piagamPreviewOpenNew');
+        frame.src = url;
+        openNew.href = url;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closePiagamPreview() {
+        const modal = document.getElementById('piagamPreviewModal');
+        const frame = document.getElementById('piagamPreviewFrame');
+        frame.src = 'about:blank';
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
