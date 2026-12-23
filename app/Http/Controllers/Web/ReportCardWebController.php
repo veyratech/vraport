@@ -95,6 +95,58 @@ class ReportCardWebController extends Controller
             'pending' => $reportCards->where('is_locked', false)->count(),
         ];
 
+        // Bintang Kelas: siswa terbaik (rata-rata tertinggi) dari seluruh kelas.
+        $bintangKelas = null;
+        if ($activeAcademicYear) {
+            $schoolId = $selectedClass->school_id
+                ?? $activeAcademicYear->school_id
+                ?? $user->school_id
+                ?? session('superadmin_active_school_id');
+
+            if ($schoolId) {
+                $schoolClasses = ClassModel::withoutGlobalScopes()
+                    ->where('school_id', $schoolId)
+                    ->whereNull('deleted_at')
+                    ->get();
+
+                $allTsc = \App\Models\TeacherSubjectClass::with('subject')
+                    ->whereIn('class_id', $schoolClasses->pluck('id'))
+                    ->where('academic_year_id', $activeAcademicYear->id)
+                    ->get()
+                    ->groupBy('class_id');
+
+                $allStudents = Student::with(['user', 'class'])
+                    ->whereIn('class_id', $schoolClasses->pluck('id'))
+                    ->where('school_id', $schoolId)
+                    ->get();
+
+                $gradeCalc = app(\App\Services\GradeCalculationService::class);
+                $best = null;
+                foreach ($allStudents as $stu) {
+                    $tscs = $allTsc->get($stu->class_id, collect());
+                    $total = 0.0;
+                    $count = 0;
+                    foreach ($tscs as $tsc) {
+                        $score = $gradeCalc->calculateFinalScore($stu->id, $tsc->id);
+                        if ($score !== null) {
+                            $total += (float) $score;
+                            $count++;
+                        }
+                    }
+                    if ($count === 0) continue;
+                    $avg = round($total / $count, 2);
+                    if (!$best || $avg > $best['average']) {
+                        $best = [
+                            'student' => $stu,
+                            'average' => $avg,
+                            'class' => $stu->class?->name ?? '-',
+                        ];
+                    }
+                }
+                $bintangKelas = $best;
+            }
+        }
+
         $schools = $user->role === 'super_admin' ? School::orderBy('name')->get() : collect();
 
         return view('dashboard.reports.index', compact(
@@ -103,7 +155,8 @@ class ReportCardWebController extends Controller
             'activeAcademicYear',
             'reportCards',
             'stats',
-            'schools'
+            'schools',
+            'bintangKelas'
         ));
     }
 

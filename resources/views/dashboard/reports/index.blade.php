@@ -109,6 +109,25 @@
         </div>
     </div>
 
+    @if(!empty($bintangKelas))
+    <div class="bg-gradient-to-r from-amber-50 via-white to-emerald-50 border border-amber-200/70 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0 ring-1 ring-amber-200">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">Bintang Kelas (Semua Kelas)</p>
+                <h3 class="text-lg font-bold text-gray-900 mt-1 truncate">{{ $bintangKelas['student']->user->name ?? '-' }}</h3>
+                <p class="text-xs text-gray-600 mt-0.5">Kelas {{ $bintangKelas['class'] ?? '-' }} • Nilai rata-rata tertinggi gabungan semua kelas</p>
+            </div>
+        </div>
+        <div class="bg-white/80 border border-amber-100 rounded-xl px-4 py-3 text-center shrink-0">
+            <p class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Rata-Rata</p>
+            <p class="text-2xl font-black text-emerald-700 mt-0.5">{{ number_format($bintangKelas['average'], 2, ',', '.') }}</p>
+        </div>
+    </div>
+    @endif
+
     {{-- Main Container Card --}}
     @if($selectedClass)
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
