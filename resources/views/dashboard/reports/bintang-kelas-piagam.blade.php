@@ -17,81 +17,87 @@
 
 <div class="mt-4 overflow-auto">
     <div id="piagam-area" class="piagam-a4">
-        <div class="piagam-border-outer"></div>
-        <div class="piagam-border-inner"></div>
-        <div class="piagam-corner tl"></div>
-        <div class="piagam-corner tr"></div>
-        <div class="piagam-corner bl"></div>
-        <div class="piagam-corner br"></div>
+        <div class="piagam-frame frame-1"></div>
+        <div class="piagam-frame frame-2"></div>
+        <div class="piagam-frame frame-3"></div>
+
+        <div class="orn orn-tl"></div>
+        <div class="orn orn-tr"></div>
+        <div class="orn orn-bl"></div>
+        <div class="orn orn-br"></div>
 
         <div class="piagam-content">
-            <div class="piagam-header">
-                <div class="piagam-header-brand">
+            <div class="piagam-top">
+                <div class="piagam-brand">
                     @if(($school->logo ?? null))
                         <img src="{{ asset('storage/' . $school->logo) }}" alt="Logo sekolah" class="piagam-logo">
                     @else
                         <img src="{{ asset('refrensi/logo-veyra-raport.png') }}" alt="Logo" class="piagam-logo">
                     @endif
-                    <div class="piagam-school">
-                        <p class="piagam-school-name">{{ $school->name ?? 'Nama Sekolah' }}</p>
-                        <p class="piagam-school-sub">{{ $school->address ?? 'Alamat sekolah' }}</p>
+                    <div>
+                        <p class="school-name">{{ $school->name ?? 'Nama Sekolah' }}</p>
+                        <p class="school-address">{{ $school->address ?? '' }}</p>
+                        @if(!empty($school->npsn))<p class="school-address">NPSN: {{ $school->npsn }}</p>@endif
                     </div>
                 </div>
+                <div class="top-line"></div>
             </div>
 
-            <div class="piagam-title-wrap">
-                <p class="piagam-kicker">PIAGAM PENGHARGAAN</p>
-                <h1 class="piagam-title">BINTANG KELAS</h1>
-                <div class="piagam-title-line"></div>
-                <p class="piagam-period">Tahun Ajaran {{ $activeAcademicYear->name ?? '-' }} • Semester {{ $activeAcademicYear->semester ?? '-' }}</p>
+            <div class="title-block">
+                <p class="kicker">PIAGAM PENGHARGAAN</p>
+                <h1 class="title-main">SISWA BINTANG KELAS</h1>
+                <div class="title-rule"><span class="rule-diamond"></span></div>
+                <p class="nomor">Tahun Ajaran {{ $activeAcademicYear->name ?? '-' }} Semester {{ $activeAcademicYear->semester ?? '-' }}</p>
             </div>
 
-            <div class="piagam-body">
-                <p class="piagam-given">Diberikan kepada:</p>
-                <p class="piagam-name">{{ $recipient['student']->user->name ?? '-' }}</p>
-                <p class="piagam-class">Kelas {{ $recipient['class'] ?? '-' }}</p>
+            <div class="body-block">
+                <p class="lead">Dengan bangga diberikan kepada:</p>
+                <p class="student-name">{{ $recipient['student']->user->name ?? '-' }}</p>
+                <div class="name-line"></div>
+                <p class="student-class">Kelas: <strong>{{ $recipient['class'] ?? '-' }}</strong></p>
 
-                <div class="piagam-badges">
-                    <div class="piagam-badge">
-                        <span class="piagam-badge-label">Peringkat</span>
-                        <span class="piagam-badge-value rank">#{{ $recipient['rank'] }}</span>
+                <div class="award-row">
+                    <div class="award-box">
+                        <span class="award-label">Peringkat</span>
+                        <span class="award-value gold">Peringkat {{ $recipient['rank'] }}</span>
                     </div>
-                    <div class="piagam-badge">
-                        <span class="piagam-badge-label">Rata-Rata Nilai</span>
-                        <span class="piagam-badge-value score">{{ number_format($recipient['average'], 2, ',', '.') }}</span>
+                    <div class="award-box">
+                        <span class="award-label">Nilai Rata-Rata</span>
+                        <span class="award-value green">{{ number_format($recipient['average'], 2, ',', '.') }}</span>
                     </div>
                 </div>
 
-                <p class="piagam-desc">
-                    Atas prestasi akademik yang diraih dengan memperoleh nilai rata-rata tertinggi
-                    dalam peringkat gabungan seluruh kelas pada tahun ajaran tersebut.
+                <p class="description">
+                    Sebagai bentuk apresiasi atas prestasi akademik dengan pencapaian nilai rata-rata tertinggi
+                    dari seluruh kelas pada tahun ajaran {{ $activeAcademicYear->name ?? '-' }}.
+                    Semoga prestasi ini menjadi motivasi untuk terus meraih hasil terbaik.
                 </p>
             </div>
 
-            <div class="piagam-footer">
-                <div class="piagam-sign">
-                    <p class="piagam-sign-place">Mengetahui,</p>
-                    <p class="piagam-sign-role">Kepala Sekolah</p>
-                    <div class="piagam-sign-space"></div>
-                    <p class="piagam-sign-name">{{ $school->principal_name ?? '........................................' }}</p>
-                    @if(!empty($school->principal_nip))
-                        <p class="piagam-sign-nip">NIP. {{ $school->principal_nip }}</p>
-                    @endif
+            <div class="footer-block">
+                <div class="sign-block">
+                    <p class="sign-place">Mengetahui,</p>
+                    <p class="sign-role">Kepala Sekolah</p>
+                    <div class="sign-gap"></div>
+                    <p class="sign-name">{{ $school->principal_name ?? '........................................' }}</p>
+                    <p class="sign-nip">@if(!empty($school->principal_nip))NIP. {{ $school->principal_nip }}@else &nbsp; @endif</p>
                 </div>
 
-                <div class="piagam-seal">
-                    <div class="piagam-seal-inner">
-                        <span class="seal-top">PRESTASI</span>
-                        <span class="seal-mid">★</span>
-                        <span class="seal-bot">AKADEMIK</span>
+                <div class="seal-wrap">
+                    <div class="seal">
+                        <div class="seal-in">
+                            <div class="seal-star">★</div>
+                            <div class="seal-text">BINTANG<br>KELAS</div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="piagam-sign">
-                    <p class="piagam-sign-place">{{ $school->city ?? 'Kota' }}, {{ now()->translatedFormat('d F Y') }}</p>
-                    <p class="piagam-sign-role">Wali Kelas / Admin Sekolah</p>
-                    <div class="piagam-sign-space"></div>
-                    <p class="piagam-sign-name">........................................</p>
+                <div class="sign-block">
+                    <p class="sign-place">{{ $school->city ?? '................' }}, {{ now()->translatedFormat('d F Y') }}</p>
+                    <p class="sign-role">Wali Kelas</p>
+                    <div class="sign-gap"></div>
+                    <p class="sign-name">........................................</p>
+                    <p class="sign-nip">&nbsp;</p>
                 </div>
             </div>
         </div>
@@ -135,65 +141,66 @@
 @endif
 
 <style>
-.piagam-a4 {
-    width: 210mm;
-    min-height: 297mm;
-    margin: 0 auto;
-    background: #fffefb;
-    position: relative;
-    padding: 18mm 20mm;
-    box-sizing: border-box;
-    color: #1f2937;
-    box-shadow: 0 10px 30px rgba(15,23,42,.08);
-}
-.piagam-border-outer { position:absolute; inset:10mm; border: 2.5px solid #1f6f5a; }
-.piagam-border-inner { position:absolute; inset:13mm; border: 1px solid #c8a95a; }
-.piagam-corner { position:absolute; width:18mm; height:18mm; border-color:#c8a95a; border-style:solid; }
-.piagam-corner.tl { top:14mm; left:14mm; border-width:2px 0 0 2px; }
-.piagam-corner.tr { top:14mm; right:14mm; border-width:2px 2px 0 0; }
-.piagam-corner.bl { bottom:14mm; left:14mm; border-width:0 0 2px 2px; }
-.piagam-corner.br { bottom:14mm; right:14mm; border-width:0 2px 2px 0; }
-.piagam-content { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:space-between; min-height:261mm; }
-.piagam-header { display:flex; justify-content:center; margin-bottom:6mm; }
-.piagam-header-brand { display:flex; align-items:center; gap:14px; text-align:left; }
-.piagam-logo { width:18mm; height:18mm; object-fit:contain; }
-.piagam-school-name { font-size:15px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#14532d; margin:0; }
-.piagam-school-sub { font-size:10px; color:#64748b; margin:2px 0 0; max-width:170mm; }
-.piagam-title-wrap { text-align:center; margin-top:2mm; }
-.piagam-kicker { margin:0; font-size:14px; letter-spacing:.42em; color:#a16207; font-weight:700; }
-.piagam-title { margin:6px 0 0; font-size:44px; line-height:1.05; font-weight:800; color:#14532d; font-family: Georgia, 'Times New Roman', serif; letter-spacing:.04em; }
-.piagam-title-line { width:70mm; height:2px; margin:10px auto 0; background:linear-gradient(90deg,transparent,#c8a95a,transparent); }
-.piagam-period { margin:10px 0 0; font-size:12px; color:#64748b; }
-.piagam-body { text-align:center; margin-top:8mm; }
-.piagam-given { margin:0; font-size:14px; color:#475569; }
-.piagam-name { margin:10px 0 0; font-size:38px; line-height:1.15; font-weight:800; color:#0f172a; font-family: Georgia, 'Times New Roman', serif; }
-.piagam-class { margin:8px 0 0; font-size:16px; color:#334155; }
-.piagam-badges { margin-top:12mm; display:flex; justify-content:center; gap:10mm; flex-wrap:wrap; }
-.piagam-badge { min-width:52mm; padding:10px 16px; border:1px solid #eadfbf; background:#fffaf0; border-radius:10px; text-align:center; }
-.piagam-badge-label { display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#92400e; font-weight:700; }
-.piagam-badge-value { display:block; margin-top:4px; font-size:30px; font-weight:800; }
-.piagam-badge-value.rank { color:#b45309; }
-.piagam-badge-value.score { color:#166534; }
-.piagam-desc { margin:14mm auto 0; max-width:150mm; font-size:13px; line-height:1.9; color:#475569; }
-.piagam-footer { margin-top:18mm; display:flex; justify-content:space-between; align-items:flex-end; gap:8mm; }
-.piagam-sign { width:58mm; text-align:center; }
-.piagam-sign-place, .piagam-sign-role { margin:0; font-size:11px; color:#475569; }
-.piagam-sign-role { color:#334155; font-weight:600; margin-top:2px; }
-.piagam-sign-space { height:18mm; }
-.piagam-sign-name { margin:0; border-top:1px solid #64748b; padding-top:4px; font-size:12px; font-weight:700; color:#0f172a; }
-.piagam-sign-nip { margin:3px 0 0; font-size:10px; color:#64748b; }
-.piagam-seal { width:30mm; height:30mm; border:2px solid #c8a95a; border-radius:999px; display:flex; align-items:center; justify-content:center; background: radial-gradient(circle at 30% 30%, #fff8e7, #f6e7bf); box-shadow: inset 0 0 0 3px #fffaf0; }
-.piagam-seal-inner { text-align:center; color:#a16207; font-weight:800; line-height:1.1; }
-.piagam-seal-inner .seal-top,.piagam-seal-inner .seal-bot{ display:block; font-size:6px; letter-spacing:.1em; }
-.piagam-seal-inner .seal-mid{ display:block; font-size:16px; margin:2px 0; }
-
-@page { size: A4 portrait; margin: 8mm; }
-@media print {
-    .no-print, header, aside, nav { display: none !important; }
-    body { background: #fff !important; }
-    main { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
-    .piagam-a4 { box-shadow: none !important; margin: 0 !important; width: 100% !important; min-height: 277mm !important; }
-    #piagam-area, #piagam-area * { visibility: visible !important; }
+.piagam-a4{width:210mm;min-height:297mm;margin:0 auto;background:#fcfefd;position:relative;padding:20mm 18mm;box-sizing:border-box;color:#1f2937;box-shadow:0 10px 30px rgba(15,23,42,.08);overflow:hidden}
+.piagam-frame{position:absolute;border-style:solid;pointer-events:none}
+.frame-1{inset:8mm;border-width:3px;border-color:#0a6a3a}
+.frame-2{inset:11mm;border-width:1.5px;border-color:#d2aa2a}
+.frame-3{inset:13.5mm;border-width:1px;border-color:#0a6a3a}
+.orn{position:absolute;width:22mm;height:22mm;z-index:2}
+.orn::before,.orn::after{content:'';position:absolute;background:#d2aa2a}
+.orn-tl{top:14mm;left:14mm;border-top:3px solid #0a6a3a;border-left:3px solid #0a6a3a}
+.orn-tr{top:14mm;right:14mm;border-top:3px solid #0a6a3a;border-right:3px solid #0a6a3a}
+.orn-bl{bottom:14mm;left:14mm;border-bottom:3px solid #0a6a3a;border-left:3px solid #0a6a3a}
+.orn-br{bottom:14mm;right:14mm;border-bottom:3px solid #0a6a3a;border-right:3px solid #0a6a3a}
+.orn-tl::before,.orn-tr::before,.orn-bl::before,.orn-br::before{width:10mm;height:1.5px;top:4mm}
+.orn-tl::after,.orn-tr::after,.orn-bl::after,.orn-br::after{width:1.5px;height:10mm;left:4mm}
+.orn-tl::before,.orn-bl::before{left:4mm}
+.orn-tr::before,.orn-br::before{right:4mm}
+.orn-tl::after,.orn-tr::after{top:4mm}
+.orn-bl::after,.orn-br::after{bottom:4mm}
+.piagam-content{position:relative;z-index:3;min-height:257mm;display:flex;flex-direction:column;justify-content:space-between}
+.piagam-top{text-align:center}
+.piagam-brand{display:flex;align-items:center;justify-content:center;gap:14px}
+.piagam-logo{width:20mm;height:20mm;object-fit:contain}
+.school-name{margin:0;font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0a5c32}
+.school-address{margin:2px 0 0;font-size:10px;color:#64748b;max-width:140mm}
+.top-line{margin:8mm auto 0;width:100%;max-width:150mm;height:2px;background:linear-gradient(90deg,transparent,#0a6a3a 15%,#d2aa2a 50%,#0a6a3a 85%,transparent)}
+.title-block{text-align:center;padding:6mm 0 2mm}
+.kicker{margin:0;font-size:16px;letter-spacing:.28em;font-weight:700;color:#0a6a3a}
+.title-main{margin:8px 0 0;font-size:42px;line-height:1.1;font-weight:800;color:#b38a00;font-family:Georgia,'Times New Roman',serif;letter-spacing:.03em}
+.title-rule{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0;width:100mm}
+.title-rule::before,.title-rule::after{content:'';flex:1;height:1px;background:#d2aa2a}
+.rule-diamond{width:8px;height:8px;background:#d2aa2a;transform:rotate(45deg);display:inline-block}
+.nomor{margin:10px 0 0;font-size:12px;color:#64748b}
+.body-block{text-align:center;padding:8mm 10mm 4mm}
+.lead{margin:0;font-size:14px;color:#475569}
+.student-name{margin:10mm 0 0;font-size:34px;line-height:1.2;font-weight:800;color:#14532d;font-family:Georgia,'Times New Roman',serif}
+.name-line{width:110mm;height:1.5px;background:linear-gradient(90deg,transparent,#d2aa2a,transparent);margin:10px auto 0}
+.student-class{margin:10px 0 0;font-size:15px;color:#334155}
+.award-row{margin-top:12mm;display:flex;justify-content:center;gap:12mm;flex-wrap:wrap}
+.award-box{min-width:52mm;padding:10px 14px;border:1.5px solid #ead9a8;background:linear-gradient(180deg,#fffdf5,#fbf7ea);border-radius:8px}
+.award-label{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#7a5a00}
+.award-value{display:block;margin-top:5px;font-size:28px;font-weight:800}
+.award-value.gold{color:#b38a00}.award-value.green{color:#166534}
+.description{margin:14mm auto 0;max-width:145mm;font-size:13px;line-height:1.9;color:#475569}
+.footer-block{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;padding:0 6mm}
+.sign-block{width:58mm;text-align:center}
+.sign-place,.sign-role{margin:0;font-size:11px;color:#475569}
+.sign-role{margin-top:2px;font-weight:600;color:#334155}
+.sign-gap{height:20mm}
+.sign-name{margin:0;padding-top:4px;border-top:1px solid #64748b;font-size:12px;font-weight:700;color:#0f172a}
+.sign-nip{margin:3px 0 0;font-size:10px;color:#64748b}
+.seal-wrap{display:flex;align-items:center;justify-content:center}
+.seal{width:32mm;height:32mm;border-radius:999px;border:2px solid #d2aa2a;background:radial-gradient(circle at 30% 30%,#fff9df,#f0df9a);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 0 0 5px #ead9a8}
+.seal-in{text-align:center;color:#a16207}
+.seal-star{font-size:20px;line-height:1}
+.seal-text{font-size:7px;font-weight:800;letter-spacing:.08em;line-height:1.4;margin-top:2px}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  .no-print,header,aside,nav{display:none!important}
+  body{background:#fff!important}
+  main{padding:0!important;margin:0!important;overflow:visible!important}
+  .piagam-a4{box-shadow:none!important;margin:0!important;width:100%!important;min-height:277mm!important}
 }
 </style>
 @endsection
