@@ -186,7 +186,7 @@
 .name-line{margin-top:2mm;height:1px;background:#4b5563}
 
 .identity-row{margin-top:14mm;display:flex;gap:14mm;align-items:flex-start}
-.photo-box{width:30mm;min-width:30mm;height:40mm;border:1px solid #94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;background:#fafafa}
+.photo-box{width:24mm;min-width:24mm;height:32mm;border:1px solid #94a3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#94a3b8;background:#fafafa}
 .photo-label{font-size:11px}
 .photo-size{font-size:10px;margin-top:2px}
 .biodata{flex:1;padding-top:2mm}
