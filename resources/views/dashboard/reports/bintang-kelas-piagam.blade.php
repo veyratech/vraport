@@ -58,8 +58,8 @@
 
                 <div class="award-row">
                     <div class="award-box">
-                        <span class="award-label">Peringkat</span>
-                        <span class="award-value gold">Peringkat {{ $recipient['rank'] }}</span>
+                        <span class="award-label">Akumulasi Nilai</span>
+                        <span class="award-value gold">{{ number_format($recipient['total'] ?? 0, 2, ',', '.') }}</span>
                     </div>
                     <div class="award-box">
                         <span class="award-label">Nilai Rata-Rata</span>

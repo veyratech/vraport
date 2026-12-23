@@ -138,7 +138,8 @@ class ReportCardWebController extends Controller
                     $rows[] = [
                         'student' => $stu,
                         'average' => round($total / $count, 2),
-                        'class' => $stu->class?->name ?? '-',
+                        'total'   => round($total, 2),
+                        'class'   => $stu->class?->name ?? '-',
                     ];
                 }
                 usort($rows, fn($a, $b) => $b['average'] <=> $a['average']);
@@ -399,7 +400,8 @@ class ReportCardWebController extends Controller
             $rows[] = [
                 'student' => $stu,
                 'average' => round($total / $count, 2),
-                'class' => $stu->class?->name ?? '-',
+                'total'   => round($total, 2),
+                'class'   => $stu->class?->name ?? '-',
             ];
         }
         usort($rows, fn($a, $b) => $b['average'] <=> $a['average']);
