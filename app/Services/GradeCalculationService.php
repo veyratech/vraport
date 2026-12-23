@@ -36,6 +36,9 @@ class GradeCalculationService
             }
 
             $assessment = $studentScore->assessment;
+            if (!$assessment) {
+                continue;
+            }
             $weight = (float) $assessment->weight;
             $score = (float) $studentScore->score;
 
@@ -89,6 +92,9 @@ class GradeCalculationService
 
         foreach ($scores as $studentScore) {
             $assessment = $studentScore->assessment;
+            if (!$assessment) {
+                continue;
+            }
             $weight = (float) $assessment->weight;
             $score = $studentScore->score !== null ? (float) $studentScore->score : null;
 
