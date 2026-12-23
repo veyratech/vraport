@@ -103,9 +103,9 @@
                 </div>
                 <div class="sign-block">
                     <p class="sign-date">{{ $school->city ?? '................' }}, {{ now()->translatedFormat('d F Y') }}</p>
-                    <p class="sign-role">Wali Kelas</p>
+                    <p class="sign-role">Wali Kelas {{ $recipient['class'] ?? '' }}</p>
                     <div class="sign-gap"></div>
-                    <p class="sign-name">........................................</p>
+                    <p class="sign-name">{{ $recipient['student']->class->homeroomTeacher->name ?? '........................................' }}</p>
                     <p class="sign-nip">&nbsp;</p>
                 </div>
             </div>

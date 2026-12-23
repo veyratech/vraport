@@ -116,7 +116,7 @@ class ReportCardWebController extends Controller
                     ->get()
                     ->groupBy('class_id');
 
-                $allStudents = Student::with(['user', 'class'])
+                $allStudents = Student::with(['user', 'class.homeroomTeacher'])
                     ->whereIn('class_id', $schoolClasses->pluck('id'))
                     ->where('school_id', $schoolId)
                     ->get();
@@ -382,7 +382,7 @@ class ReportCardWebController extends Controller
             ->whereIn('class_id', $schoolClasses->pluck('id'))
             ->where('academic_year_id', $activeAcademicYear->id)
             ->get()->groupBy('class_id');
-        $allStudents = Student::with(['user', 'class'])
+        $allStudents = Student::with(['user', 'class.homeroomTeacher'])
             ->whereIn('class_id', $schoolClasses->pluck('id'))
             ->where('school_id', $schoolId)
             ->get();
