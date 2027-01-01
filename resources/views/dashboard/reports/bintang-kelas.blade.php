@@ -77,8 +77,8 @@
 </div>
 
 <!-- Modal Pratinjau Piagam -->
-<div id="piagamPreviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closePiagamPreview()">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[98vw] h-[96vh] flex flex-col overflow-hidden">
+<div id="piagamPreviewModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden z-50 items-center justify-center p-0 sm:p-2" onclick="if(event.target===this) closePiagamPreview()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full w-[100vw] h-[100vh] sm:w-[99vw] sm:h-[98vh] max-w-none rounded-none sm:rounded-xl flex flex-col overflow-hidden">
         <div class="px-4 sm:px-6 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
             <div>
                 <h3 class="font-bold text-gray-800">Pratinjau Piagam Bintang Kelas</h3>

@@ -229,19 +229,22 @@ body{background:#dbe5e1 !important;}
 <script>
 function fitPiagam(){
   const el=document.querySelector('.piagam-a4'); if(!el) return;
-  const pad=16;
-  const avail = (document.documentElement.clientWidth || window.innerWidth) - pad;
+  const padW=16, padH=16;
+  const availW = (document.documentElement.clientWidth || window.innerWidth) - padW;
+  const availH = (document.documentElement.clientHeight || window.innerHeight) - padH;
   const w = el.offsetWidth;
-  const scale = Math.min(1.15, avail / w);
+  const h = el.offsetHeight;
+  const scale = Math.min(availW / w, availH / h, 1.6);
   el.style.transformOrigin = 'top center';
   el.style.transform = 'scale(' + scale + ')';
-  const h = el.offsetHeight;
-  const parent = el.parentElement;
-  el.style.marginBottom = ((h * scale) - h + 16) + 'px';
+  el.style.marginBottom = ((h * scale) - h + 8) + 'px';
+  el.style.marginLeft = 'auto';
+  el.style.marginRight = 'auto';
 }
 window.addEventListener('load', fitPiagam);
 window.addEventListener('resize', fitPiagam);
 setTimeout(fitPiagam, 150);
+setTimeout(fitPiagam, 500);
 </script>
 @endif
 @endsection
