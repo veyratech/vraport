@@ -222,9 +222,11 @@
 </style>
 @if(request('embed'))
 <style>
-body{background:#dbe5e1 !important;}
-.mt-4.overflow-auto{padding:8px !important; margin-top:0 !important; overflow:visible !important;}
+html,body{background:#d7e5df !important; margin:0 !important; padding:0 !important; height:100% !important; overflow:hidden !important;}
+main{padding:0 !important; margin:0 !important; height:100vh !important; overflow:hidden !important;}
+.mt-4.overflow-auto{padding:10px !important; margin:0 !important; overflow:hidden !important; height:100vh !important; display:flex !important; align-items:flex-start !important; justify-content:center !important;}
 .no-print.action-bar-embed{display:none !important;}
+.piagam-a4{box-shadow:0 18px 50px rgba(15,23,42,.22) !important;}
 </style>
 <script>
 function fitPiagam(){

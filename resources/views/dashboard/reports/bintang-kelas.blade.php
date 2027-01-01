@@ -77,24 +77,21 @@
 </div>
 
 <!-- Modal Pratinjau Piagam -->
-<div id="piagamPreviewModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm hidden z-50 items-center justify-center p-0 sm:p-2" onclick="if(event.target===this) closePiagamPreview()">
-    <div class="bg-white rounded-2xl shadow-2xl w-full w-[100vw] h-[100vh] sm:w-[99vw] sm:h-[98vh] max-w-none rounded-none sm:rounded-xl flex flex-col overflow-hidden">
-        <div class="px-4 sm:px-6 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
-            <div>
-                <h3 class="font-bold text-gray-800">Pratinjau Piagam Bintang Kelas</h3>
-                <p class="text-xs text-gray-500">Pratinjau dulu, lalu cetak/simpan PDF dari halaman piagam jika sudah sesuai.</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a id="piagamPreviewOpenNew" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tab
-                </a>
-                <button type="button" onclick="closePiagamPreview()" class="w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
+<div id="piagamPreviewModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden z-50 items-center justify-center p-0" onclick="if(event.target===this) closePiagamPreview()">
+    <div class="relative w-full h-full flex flex-col overflow-hidden">
+        <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+            <a id="piagamPreviewOpenNew" href="#" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 bg-white/95 border border-white/40 rounded-lg text-xs font-semibold text-gray-700 hover:bg-white shadow">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Tab
+            </a>
+            <button type="button" onclick="printPiagamPreview()" class="inline-flex items-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow">
+                <i class="fa-solid fa-print"></i> Cetak
+            </button>
+            <button type="button" onclick="closePiagamPreview()" class="w-10 h-10 rounded-lg bg-white/95 hover:bg-white text-gray-700 shadow">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
         </div>
-        <div class="flex-1 bg-slate-200 overflow-auto">
-            <iframe id="piagamPreviewFrame" src="about:blank" class="w-full h-full bg-white" title="Pratinjau Piagam"></iframe>
+        <div class="flex-1 overflow-hidden">
+            <iframe id="piagamPreviewFrame" src="about:blank" class="w-full h-full border-0" style="background:#dbe5e1;" title="Pratinjau Piagam"></iframe>
         </div>
     </div>
 </div>
@@ -117,6 +114,13 @@ function closePiagamPreview() {
     frame.src = 'about:blank';
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+}
+function printPiagamPreview() {
+    const frame = document.getElementById('piagamPreviewFrame');
+    if (frame && frame.contentWindow) {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+    }
 }
 </script>
 @endpush
