@@ -220,4 +220,25 @@
   .piagam-a4{box-shadow:none!important;margin:0!important;width:210mm!important;min-height:297mm!important}
 }
 </style>
+@if(request('embed'))
+<style>
+body{background:#e5e7eb !important;}
+.mt-4.overflow-auto{padding:16px;}
+</style>
+<script>
+function fitPiagam(){
+  const el=document.querySelector('.piagam-a4'); if(!el) return;
+  const pad=32;
+  const avail = (document.documentElement.clientWidth || window.innerWidth) - pad;
+  const w = el.offsetWidth;
+  const scale = Math.min(1, avail / w);
+  el.style.transformOrigin = 'top center';
+  el.style.transform = 'scale(' + scale + ')';
+  const h = el.offsetHeight;
+  el.style.marginBottom = ((h * scale) - h) + 'px';
+}
+window.addEventListener('load', fitPiagam);
+window.addEventListener('resize', fitPiagam);
+</script>
+@endif
 @endsection
