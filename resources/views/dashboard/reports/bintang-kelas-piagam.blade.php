@@ -6,9 +6,13 @@
 @section('content')
 <div class="space-y-4 no-print">
     <div class="flex items-center justify-between gap-3">
+        @unless(request('embed'))
         <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
             <i class="fa-solid fa-arrow-left"></i> Kembali
         </a>
+        @else
+        <div></div>
+        @endunless
         <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow-sm">
             <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
         </button>

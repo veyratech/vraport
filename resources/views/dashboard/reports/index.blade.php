@@ -667,7 +667,8 @@
         const modal = document.getElementById('piagamPreviewModal');
         const frame = document.getElementById('piagamPreviewFrame');
         const openNew = document.getElementById('piagamPreviewOpenNew');
-        frame.src = url;
+        const embedUrl = url + (url.includes('?') ? '&' : '?') + 'embed=1';
+        frame.src = embedUrl;
         openNew.href = url;
         modal.classList.remove('hidden');
         modal.classList.add('flex');

@@ -47,6 +47,14 @@
     @stack('styles')
 </head>
 <body class="bg-[#f6faf8] min-h-screen text-slate-800">
+    @if(request('embed'))
+        <style>
+            #sidebar, #sidebarBackdrop, header.sticky, .mobile-bottom-nav { display: none !important; }
+            .md\:ml-64 { margin-left: 0 !important; }
+            main { padding: 0 !important; overflow: visible !important; }
+            .flex.h-screen.overflow-hidden { height: auto !important; overflow: visible !important; }
+        </style>
+    @endif
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:font-semibold">
         Lewati ke konten utama
     </a>
