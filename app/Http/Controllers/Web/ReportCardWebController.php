@@ -360,11 +360,93 @@ class ReportCardWebController extends Controller
         return response()->download($tempZipPath, $zipFileName)->deleteFileAfterSend(true);
     }
 
+    public function bintangKelas(Request $request)
+    {
+        $user = Auth::user();
+
+        $classesQuery = ClassModel::with(['school', 'homeroomTeacher'])->orderBy('grade_level')->orderBy('name');
+        if ($user->role === 'super_admin') {
+            if ($request->filled('school_id')) {
+                $classesQuery->where('school_id', $request->school_id);
+            } elseif (!empty(session('superadmin_active_school_id'))) {
+                $classesQuery->where('school_id', session('superadmin_active_school_id'));
+            }
+        } else {
+            $classesQuery->where('school_id', $user->school_id);
+        }
+
+        $classes = $classesQuery->get();
+        $selectedClassId = $request->class_id ?? $classes->first()?->id;
+        $selectedClass = $classes->firstWhere('id', $selectedClassId);
+
+        $top3 = collect();
+        $activeAcademicYear = null;
+        if ($selectedClass) {
+            $data = $this->prepareLegerData($selectedClass->id);
+            $activeAcademicYear = $data['activeAcademicYear'] ?? null;
+            $rows = collect($data['studentRows'] ?? [])
+                ->filter(fn($r) => ($r['average_score'] ?? 0) > 0)
+                ->sortBy('rank')
+                ->values();
+            $top3 = $rows->filter(fn($r) => ($r['rank'] ?? 99) <= 3)->take(3)->map(fn($r) => [
+                'rank' => $r['rank'],
+                'student' => $r['student'],
+                'class' => $selectedClass->name,
+                'class_id' => $selectedClass->id,
+                'average' => $r['average_score'],
+                'total' => round(collect($r['scores'] ?? [])->filter(fn($v) => is_numeric($v))->sum(), 2),
+            ])->values();
+        }
+
+        $schools = $user->role === 'super_admin' ? School::orderBy('name')->get() : collect();
+
+        return view('dashboard.reports.bintang-kelas', compact(
+            'classes',
+            'selectedClass',
+            'activeAcademicYear',
+            'top3',
+            'schools'
+        ));
+    }
+
     public function bintangKelasCertificate(Request $request)
     {
         $user = Auth::user();
         $rankWanted = (int) $request->query('rank', 1);
         if (!in_array($rankWanted, [1,2,3], true)) $rankWanted = 1;
+        $classId = $request->query('class_id');
+
+        // Jika class_id ada: peringkat per kelas.
+        if ($classId) {
+            $data = $this->prepareLegerData((int) $classId);
+            $class = $data['class'];
+            $activeAcademicYear = $data['activeAcademicYear'];
+            $school = $class->school ?? School::find($class->school_id);
+            $rows = collect($data['studentRows'] ?? [])
+                ->filter(fn($r) => ($r['average_score'] ?? 0) > 0)
+                ->sortBy('rank')
+                ->values()
+                ->map(fn($r) => [
+                    'rank' => $r['rank'],
+                    'student' => $r['student'],
+                    'average' => $r['average_score'],
+                    'total' => round(collect($r['scores'] ?? [])->filter(fn($v) => is_numeric($v))->sum(), 2),
+                    'class' => $class->name,
+                    'class_id' => $class->id,
+                ])->all();
+            usort($rows, fn($a, $b) => $b['average'] <=> $a['average']);
+            $rank = 0;
+            foreach ($rows as $i => &$row) {
+                if ($i > 0 && $row['average'] === $rows[$i - 1]['average']) $row['rank'] = $rows[$i - 1]['rank'];
+                else { $rank = $i + 1; $row['rank'] = $rank; }
+            }
+            unset($row);
+            $recipient = collect($rows)->first(fn($r) => $r['rank'] === $rankWanted);
+            if (!$recipient) return redirect()->back()->with('error', 'Data peringkat belum tersedia untuk kelas ini.');
+            $top3 = collect($rows)->filter(fn($r) => $r['rank'] <= 3)->values();
+            $scopeLabel = 'Kelas ' . ($class->name ?? '-');
+            return view('dashboard.reports.bintang-kelas-piagam', compact('recipient', 'top3', 'school', 'activeAcademicYear', 'rankWanted', 'scopeLabel', 'class'));
+        }
 
         $activeAcademicYear = AcademicYear::where('is_active', true);
         if ($user->role !== 'super_admin') {
@@ -416,7 +498,8 @@ class ReportCardWebController extends Controller
         if (!$recipient) return redirect()->back()->with('error', 'Data peringkat belum tersedia.');
 
         $top3 = collect($rows)->filter(fn($r) => $r['rank'] <= 3)->values();
-        return view('dashboard.reports.bintang-kelas-piagam', compact('recipient', 'top3', 'school', 'activeAcademicYear', 'rankWanted'));
+        $scopeLabel = 'Gabungan Semua Kelas';
+        return view('dashboard.reports.bintang-kelas-piagam', compact('recipient', 'top3', 'school', 'activeAcademicYear', 'rankWanted', 'scopeLabel'));
     }
 
     /**

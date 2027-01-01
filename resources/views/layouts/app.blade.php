@@ -211,9 +211,13 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('reports.*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
+                        <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('reports.index') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
                             <i class="fa-solid fa-file-lines w-5 text-center"></i>
                             <span>Rekap Rapor</span>
+                        </a>
+                        <a href="{{ route('reports.bintang-kelas') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg hover:bg-white/10 transition {{ request()->routeIs('reports.bintang-kelas*') ? 'bg-white/15 font-semibold' : 'text-emerald-50/90' }}">
+                            <i class="fa-solid fa-award w-5 text-center"></i>
+                            <span>Piagam Bintang Kelas</span>
                         </a>
                     </li>
                     <li>

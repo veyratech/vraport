@@ -78,7 +78,7 @@
                 <div class="biodata">
                     <table class="biodata-table">
                         <tr><td class="bio-key">Kelas</td><td class="bio-sep">:</td><td class="bio-val">{{ $recipient['class'] ?? '-' }}</td></tr>
-                        <tr><td class="bio-key">Peringkat</td><td class="bio-sep">:</td><td class="bio-val">Peringkat {{ $recipient['rank'] }} (Gabungan Semua Kelas)</td></tr>
+                        <tr><td class="bio-key">Peringkat</td><td class="bio-sep">:</td><td class="bio-val">Peringkat {{ $recipient['rank'] }} ({{ $scopeLabel ?? 'Gabungan Semua Kelas' }})</td></tr>
                         <tr><td class="bio-key">Akumulasi Nilai</td><td class="bio-sep">:</td><td class="bio-val">{{ number_format($recipient['total'] ?? 0, 2, ',', '.') }}</td></tr>
                         <tr><td class="bio-key">Nilai Rata-Rata</td><td class="bio-sep">:</td><td class="bio-val">{{ number_format($recipient['average'], 2, ',', '.') }}</td></tr>
                         <tr><td class="bio-key">Tahun Ajaran</td><td class="bio-sep">:</td><td class="bio-val">{{ $activeAcademicYear->name ?? '-' }} Semester {{ $activeAcademicYear->semester ?? '-' }}</td></tr>
@@ -89,7 +89,7 @@
             <div class="award-desc">
                 <p>
                     Sebagai apresiasi atas prestasi akademik yang diraih dengan perolehan nilai tertinggi
-                    dari seluruh kelas pada tahun ajaran tersebut.
+                    {{ isset($class) ? 'di ' . ($class->name ?? 'kelas ini') : 'dari seluruh kelas' }} pada tahun ajaran tersebut.
                 </p>
             </div>
 
