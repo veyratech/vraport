@@ -632,6 +632,54 @@ class ReportCardWebController extends Controller
     }
 
     /**
+     * Leger peringkat (tanpa kolom mapel): ranking, akumulasi, rata-rata.
+     */
+    public function showLegerRanking(Request $request, int $classId)
+    {
+        $data = $this->prepareLegerData($classId);
+        return view('dashboard.reports.leger-ranking', $data);
+    }
+
+    public function exportLegerRanking(Request $request, int $classId)
+    {
+        $data = $this->prepareLegerData($classId);
+        $class = $data['class'];
+        $studentRows = $data['studentRows'];
+        $cleanClassName = preg_replace('/[^A-Za-z0-9_-]/', '_', $class->name);
+        $filename = "Leger_Peringkat_{$cleanClassName}.csv";
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($class, $studentRows) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($handle, ['LEGER PERINGKAT KELAS ' . strtoupper($class->name)]);
+            fputcsv($handle, []);
+            fputcsv($handle, ['Peringkat', 'Nama Siswa', 'NIS', 'Akumulasi Nilai', 'Rata-Rata Nilai', 'Sakit', 'Izin', 'Alpha']);
+
+            foreach ($studentRows as $row) {
+                $total = round(collect($row['scores'] ?? [])->filter(fn($v) => is_numeric($v))->sum(), 2);
+                fputcsv($handle, [
+                    $row['rank'],
+                    $row['student']->user->name ?? '-',
+                    $row['student']->nis ?? '-',
+                    $total,
+                    $row['average_score'],
+                    $row['sick'],
+                    $row['permission'],
+                    $row['alpha'],
+                ]);
+            }
+            fclose($handle);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
      * Export consolidated Leger to CSV with UTF-8 BOM, subject stats & signatures.
      */
     public function exportLeger(Request $request, int $classId)

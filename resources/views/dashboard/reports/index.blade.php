@@ -140,7 +140,12 @@
                     <i class="fa-solid fa-table-list"></i>
                     <span>Buku Leger</span>
                 </a>
-                <a href="{{ route('reports.leger', $selectedClass->id) }}"
+                                    <a href="{{ route('reports.leger.ranking.preview', $selectedClass->id) }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-bold border border-amber-200 transition" title="Leger Peringkat: akumulasi dan rata-rata tanpa kolom mapel">
+                        <i class="fa-solid fa-ranking-star"></i>
+                        <span>Leger Peringkat</span>
+                    </a>
+<a href="{{ route('reports.leger', $selectedClass->id) }}"
                     class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm transition" title="Unduh data leger format CSV / Excel">
                     <i class="fa-solid fa-file-excel"></i>
                     <span>Unduh CSV</span>

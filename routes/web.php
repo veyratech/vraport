@@ -148,6 +148,8 @@ Route::middleware(['auth', 'role:super_admin,school_admin,teacher'])->prefix('da
         Route::get('/bintang-kelas/piagam', [ReportCardWebController::class, 'bintangKelasCertificate'])->name('bintang-kelas.certificate');
         Route::get('/leger/{classId}', [ReportCardWebController::class, 'exportLeger'])->name('leger');
         Route::get('/leger/{classId}/preview', [ReportCardWebController::class, 'showLeger'])->name('leger.preview');
+        Route::get('/leger/{classId}/ranking', [ReportCardWebController::class, 'exportLegerRanking'])->name('leger.ranking');
+        Route::get('/leger/{classId}/ranking/preview', [ReportCardWebController::class, 'showLegerRanking'])->name('leger.ranking.preview');
         Route::get('/{classId}/download-zip', [ReportCardWebController::class, 'downloadClassZip'])->name('download-zip');
         Route::post('/{classId}/bulk-lock', [ReportCardWebController::class, 'bulkLock'])->name('bulk-lock');
         Route::post('/{id}/lock', [ReportCardWebController::class, 'toggleLock'])->name('lock');
