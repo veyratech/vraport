@@ -4,7 +4,7 @@
 @section('header-title', 'Piagam Bintang Kelas')
 
 @section('content')
-<div class="space-y-4 no-print">
+<div class="space-y-4 no-print action-bar-embed">
     <div class="flex items-center justify-between gap-3">
         @unless(request('embed'))
         <a href="{{ route('reports.index') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
@@ -222,23 +222,26 @@
 </style>
 @if(request('embed'))
 <style>
-body{background:#e5e7eb !important;}
-.mt-4.overflow-auto{padding:16px;}
+body{background:#dbe5e1 !important;}
+.mt-4.overflow-auto{padding:8px !important; margin-top:0 !important; overflow:visible !important;}
+.no-print.action-bar-embed{display:none !important;}
 </style>
 <script>
 function fitPiagam(){
   const el=document.querySelector('.piagam-a4'); if(!el) return;
-  const pad=32;
+  const pad=16;
   const avail = (document.documentElement.clientWidth || window.innerWidth) - pad;
   const w = el.offsetWidth;
-  const scale = Math.min(1, avail / w);
+  const scale = Math.min(1.15, avail / w);
   el.style.transformOrigin = 'top center';
   el.style.transform = 'scale(' + scale + ')';
   const h = el.offsetHeight;
-  el.style.marginBottom = ((h * scale) - h) + 'px';
+  const parent = el.parentElement;
+  el.style.marginBottom = ((h * scale) - h + 16) + 'px';
 }
 window.addEventListener('load', fitPiagam);
 window.addEventListener('resize', fitPiagam);
+setTimeout(fitPiagam, 150);
 </script>
 @endif
 @endsection
