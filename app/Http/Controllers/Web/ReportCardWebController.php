@@ -658,7 +658,7 @@ class ReportCardWebController extends Controller
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
             fputcsv($handle, ['LEGER PERINGKAT KELAS ' . strtoupper($class->name)]);
             fputcsv($handle, []);
-            fputcsv($handle, ['Peringkat', 'Nama Siswa', 'NIS', 'Akumulasi Nilai', 'Rata-Rata Nilai', 'Sakit', 'Izin', 'Alpha']);
+            fputcsv($handle, ['Peringkat', 'Nama Siswa', 'NIS', 'Akumulasi Nilai', 'Rata-Rata Nilai']);
 
             foreach ($studentRows as $row) {
                 $total = round(collect($row['scores'] ?? [])->filter(fn($v) => is_numeric($v))->sum(), 2);
@@ -668,9 +668,6 @@ class ReportCardWebController extends Controller
                     $row['student']->nis ?? '-',
                     $total,
                     $row['average_score'],
-                    $row['sick'],
-                    $row['permission'],
-                    $row['alpha'],
                 ]);
             }
             fclose($handle);

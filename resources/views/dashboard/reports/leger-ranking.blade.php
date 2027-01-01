@@ -31,14 +31,11 @@
         <table class="min-w-full border border-gray-300 text-sm">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-16">Peringkat</th>
-                    <th class="border border-gray-300 px-3 py-2 text-left">Nama Siswa</th>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-28">NIS</th>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-32">Akumulasi Nilai</th>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-32">Rata-Rata</th>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-16">S</th>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-16">I</th>
-                    <th class="border border-gray-300 px-3 py-2 text-center w-16">A</th>
+                    <th class="border border-gray-300 px-3 py-3 text-center w-20">Peringkat</th>
+                    <th class="border border-gray-300 px-3 py-3 text-center">Nama Siswa</th>
+                    <th class="border border-gray-300 px-3 py-3 text-center w-32">NIS</th>
+                    <th class="border border-gray-300 px-3 py-3 text-center w-40">Akumulasi Nilai</th>
+                    <th class="border border-gray-300 px-3 py-3 text-center w-36">Rata-Rata</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,24 +43,21 @@
                     @php $total = round(collect($row['scores'] ?? [])->filter(fn($v) => is_numeric($v))->sum(), 2); @endphp
                     <tr class="{{ $row['rank'] <= 3 ? 'bg-amber-50/40' : '' }}">
                         <td class="border border-gray-300 px-3 py-2 text-center font-bold {{ $row['rank'] == 1 ? 'text-amber-600' : 'text-gray-700' }}">{{ $row['rank'] }}</td>
-                        <td class="border border-gray-300 px-3 py-2 font-medium text-gray-800">{{ $row['student']->user->name ?? '-' }}</td>
+                        <td class="border border-gray-300 px-3 py-2 text-center font-medium text-gray-800">{{ $row['student']->user->name ?? '-' }}</td>
                         <td class="border border-gray-300 px-3 py-2 text-center text-gray-600">{{ $row['student']->nis ?? '-' }}</td>
                         <td class="border border-gray-300 px-3 py-2 text-center font-semibold text-amber-700">{{ number_format($total, 2, ',', '.') }}</td>
                         <td class="border border-gray-300 px-3 py-2 text-center font-bold text-emerald-700">{{ number_format($row['average_score'], 2, ',', '.') }}</td>
-                        <td class="border border-gray-300 px-3 py-2 text-center">{{ $row['sick'] }}</td>
-                        <td class="border border-gray-300 px-3 py-2 text-center">{{ $row['permission'] }}</td>
-                        <td class="border border-gray-300 px-3 py-2 text-center">{{ $row['alpha'] }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="border border-gray-300 px-3 py-8 text-center text-gray-500">Belum ada data siswa/nilai.</td>
+                        <td colspan="5" class="border border-gray-300 px-3 py-8 text-center text-gray-500">Belum ada data siswa/nilai.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    <p class="text-[11px] text-gray-500 mt-3">Keterangan: Akumulasi Nilai = jumlah total nilai mapel. Rata-Rata = rata-rata nilai mapel. S/I/A = Sakit/Izin/Alpha.</p>
+    <p class="text-[11px] text-gray-500 mt-3 text-center">Keterangan: Akumulasi Nilai = jumlah total nilai mapel. Rata-Rata = rata-rata nilai mapel.</p>
 </div>
 
 <style>
